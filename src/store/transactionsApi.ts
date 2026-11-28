@@ -18,6 +18,7 @@ export type TransactionRecord = {
   fromAccount: { id: string; maskedAccountNumber: string } | null;
   toAccount: { id: string; maskedAccountNumber: string } | null;
   amount: string;
+  fee: string;
   currency: "BDT";
   status: TransactionStatus;
   description?: string;
@@ -25,6 +26,11 @@ export type TransactionRecord = {
   updatedAt: string;
   review?: { status: TransactionReviewStatus; note: string | null; updatedAt: string | null; updatedBy: { id: string; name: string; role: string } | null };
   suspiciousFlag?: { status: SuspiciousFlagStatus; active: boolean; reason: SuspiciousFlagReason; explanation: string | null; flaggedAt: string; flaggedBy: { id: string; name: string; role: string } | null } | null;
+  reversalOf?: string | null;
+  reversalReason?: string | null;
+  reversedAt?: string | null;
+  reversedBy?: { id: string; name: string; role: string } | null;
+  reversalTransaction?: string | null;
 };
 
 export type TransactionsQuery = {
@@ -44,6 +50,7 @@ export type TransactionSummary = {
   completed: number;
   pending: number;
   failed: number;
+  reversed: number;
 };
 
 type TransactionListResponse = {
@@ -72,6 +79,10 @@ export const transactionsApi = baseApi.injectEndpoints({
       query: (id) => `/admin/transactions/${id}`,
       providesTags: (_result, _error, id) => [{ type: "Transactions", id }],
     }),
+    reverseAdminTransaction: build.mutation<{ status: "success"; data: { reversalId: string; transactionId: string } }, { id: string; reason: string }>({
+      query: ({ id, reason }) => ({ url: `/admin/transactions/${id}`, method: "POST", body: { reason } }),
+      invalidatesTags: (_result, _error, { id }) => [{ type: "Transactions", id }, { type: "Transactions", id: "ADMIN_LIST" }],
+    }),
     getMyTransactions: build.query<TransactionListResponse, TransactionsQuery>({
       query: (params) => ({ url: "/transactions", params }),
       providesTags: (result) => [
@@ -89,6 +100,7 @@ export const transactionsApi = baseApi.injectEndpoints({
 export const {
   useGetAdminTransactionsQuery,
   useGetAdminTransactionByIdQuery,
+  useReverseAdminTransactionMutation,
   useGetMyTransactionsQuery,
   useGetMyTransactionByIdQuery,
 } = transactionsApi;

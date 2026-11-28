@@ -60,11 +60,17 @@ type TransactionRow = {
   fromAccount?: Types.ObjectId | null;
   toAccount?: Types.ObjectId | null;
   amount: { toString(): string };
+  fee?: { toString(): string } | null;
   currency: string;
   status: string;
   description?: string | null;
   createdAt: Date;
   updatedAt: Date;
+  reversalOf?: Types.ObjectId | null;
+  reversalReason?: string | null;
+  reversedAt?: Date | null;
+  reversedBy?: Types.ObjectId | ({ _id: unknown; name: string; role: string }) | null;
+  reversalTransaction?: Types.ObjectId | null;
 };
 
 export type SafeAccountReference = { id: string; maskedAccountNumber: string } | null;
@@ -75,11 +81,17 @@ export type SafeTransaction = {
   fromAccount: SafeAccountReference;
   toAccount: SafeAccountReference;
   amount: string;
+  fee: string;
   currency: string;
   status: string;
   description?: string;
   createdAt: Date;
   updatedAt: Date;
+  reversalOf?: string | null;
+  reversalReason?: string | null;
+  reversedAt?: Date | null;
+  reversedBy?: { id: string; name: string; role: string } | null;
+  reversalTransaction?: string | null;
   review?: {
     status: string;
     note: string | null;
@@ -124,19 +136,28 @@ function toSafeTransaction(
     fromAccount: row.fromAccount ? accountMap.get(row.fromAccount.toString()) ?? null : null,
     toAccount: row.toAccount ? accountMap.get(row.toAccount.toString()) ?? null : null,
     amount: row.amount.toString(),
+    fee: row.fee?.toString() ?? "0.00",
     currency: row.currency,
     status: row.status,
     ...(row.description ? { description: row.description } : {}),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
+    ...(row.reversalOf ? { reversalOf: row.reversalOf.toString() } : {}),
+    ...(row.reversalReason ? { reversalReason: row.reversalReason } : {}),
+    ...(row.reversedAt ? { reversedAt: row.reversedAt } : {}),
+    ...(row.reversedBy ? { reversedBy: typeof row.reversedBy === "object" && "name" in row.reversedBy
+      ? { id: String(row.reversedBy._id), name: row.reversedBy.name, role: row.reversedBy.role }
+      : null } : {}),
+    ...(row.reversalTransaction ? { reversalTransaction: row.reversalTransaction.toString() } : {}),
   };
 }
 
 export async function listTransactions(filter: TransactionFilter, query: TransactionQuery, includeReview = false) {
-  const projection = "transactionId transactionType fromAccount toAccount amount currency status description createdAt updatedAt";
+  const projection = "transactionId transactionType fromAccount toAccount amount fee currency status description createdAt updatedAt reversalOf reversalReason reversedAt reversedBy reversalTransaction";
   const [rows, total, statusCounts] = await Promise.all([
     Transaction.find(filter as never)
       .select(projection)
+      .populate({ path: "reversedBy", select: "name role" })
       .sort({ createdAt: -1, _id: -1 })
       .skip((query.page - 1) * query.limit)
       .limit(query.limit)
@@ -159,11 +180,12 @@ export async function listTransactions(filter: TransactionFilter, query: Transac
   ]) : [[], []];
   const reviewById = new Map(reviews.map((review) => [review.targetId.toString(), review]));
   const flagById = new Map(flags.map((flag) => [flag.targetId.toString(), flag]));
-  const summary = { total, completed: 0, pending: 0, failed: 0 };
+  const summary = { total, completed: 0, pending: 0, failed: 0, reversed: 0 };
   for (const statusCount of statusCounts) {
     if (statusCount._id === "COMPLETED") summary.completed = statusCount.count;
     if (statusCount._id === "PENDING") summary.pending = statusCount.count;
     if (statusCount._id === "FAILED") summary.failed = statusCount.count;
+    if (statusCount._id === "REVERSED") summary.reversed = statusCount.count;
   }
 
   return {

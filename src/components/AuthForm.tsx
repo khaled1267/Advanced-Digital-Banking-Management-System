@@ -12,6 +12,7 @@ import {
 } from "@/lib/validation/user";
 import { authApi, useLoginMutation, useRegisterMutation } from "@/store/authApi";
 import type { AppDispatch } from "@/store/store";
+import { getLoginRedirectPath } from "@/lib/login-redirect";
 
 type AuthMode = "login" | "register";
 type FormErrors = Record<string, string>;
@@ -93,14 +94,21 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     }
 
     try {
-      await login(result.data).unwrap();
+      const loginResponse = await login(result.data).unwrap();
+      const redirectPath = getLoginRedirectPath(loginResponse.data.user.role);
+
+      if (!redirectPath) {
+        setApiError("Your account role could not be verified. Please contact support.");
+        return;
+      }
+
       await dispatch(
         authApi.endpoints.currentUser.initiate(undefined, {
           forceRefetch: true,
           subscribe: false,
         }),
       ).unwrap();
-      router.replace("/dashboard");
+      router.replace(redirectPath);
     } catch (error: unknown) {
       setApiError(getApiMessage(error, "Login could not be completed."));
     }

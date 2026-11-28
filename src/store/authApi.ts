@@ -1,4 +1,5 @@
 import { baseApi } from "@/store/api";
+import type { AccountType } from "@/store/bankAccountsApi";
 import type { UserRegistrationInput, UserLoginInput } from "@/lib/validation/user";
 
 export type AuthUser = {
@@ -18,7 +19,7 @@ export type CustomerProfile = Pick<AuthUser, "id" | "name" | "email" | "role" | 
 export type CustomerProfileAccount = {
   id: string;
   maskedAccountNumber: string;
-  accountType: "SAVINGS" | "CURRENT";
+  accountType: AccountType;
   status: "ACTIVE" | "INACTIVE" | "FROZEN" | "CLOSED";
   createdAt: string;
 };

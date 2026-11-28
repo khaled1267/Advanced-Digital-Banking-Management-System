@@ -9,7 +9,7 @@ export default async function AdminTransactionsPage() {
   return (
     <DashboardShell role={role}>
       <>
-        <TransactionHistory mode="admin" canStaffReview={user.role === "STAFF"} />
+        <TransactionHistory mode="admin" canStaffReview={user.role === "STAFF"} canAdminReverse={user.role === "ADMIN"} />
         {user.role === "STAFF" && <StaffPendingRequestQueue />}
       </>
     </DashboardShell>

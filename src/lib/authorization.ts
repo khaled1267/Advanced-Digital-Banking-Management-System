@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { isValidObjectId, type HydratedDocument } from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb";
 import { AUTH_COOKIE_NAME, verifySessionToken } from "@/lib/session";
+import { isSessionRevoked } from "@/lib/session-revocation";
 import { User, USER_ROLES, type UserDocument } from "@/models/User";
 
 export type UserRole = (typeof USER_ROLES)[number];
@@ -32,6 +33,13 @@ export function getDashboardPath(role: UserRole) {
   return dashboardPathByRole[role];
 }
 
+export async function isSessionAllowed(
+  token: string,
+  checkRevoked: (sessionToken: string) => Promise<boolean> = isSessionRevoked,
+) {
+  return !(await checkRevoked(token));
+}
+
 export async function getCurrentUser(
   sessionToken?: string,
 ): Promise<AuthenticatedUser | null> {
@@ -49,9 +57,13 @@ export async function getCurrentUser(
   }
 
   await connectToDatabase();
+  if (!(await isSessionAllowed(token))) {
+    return null;
+  }
+
   const user = await User.findById(session.userId);
 
-  return user?.status === "ACTIVE" ? user : null;
+  return user?.status === "ACTIVE" && !(user.role === "CUSTOMER" && user.customerRiskStatus === "BLOCKED") ? user : null;
 }
 
 export async function requireAuth(

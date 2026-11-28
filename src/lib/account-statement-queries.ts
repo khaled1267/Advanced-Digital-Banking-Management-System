@@ -10,6 +10,7 @@ type StatementTransaction = {
   fromAccount?: Types.ObjectId | null;
   toAccount?: Types.ObjectId | null;
   amount: { toString(): string };
+  fee?: { toString(): string } | null;
   description?: string | null;
   createdAt: Date;
 };
@@ -19,6 +20,7 @@ export type StatementBalanceInput = {
   fromAccount?: string | { toString(): string } | null;
   toAccount?: string | { toString(): string } | null;
   amount: string | { toString(): string };
+  fee?: string | { toString(): string } | null;
 };
 
 function transactionImpactInPaisa(transaction: StatementBalanceInput, accountId: string) {
@@ -94,6 +96,7 @@ function calculateStatementRange<T extends OrderedStatementTransaction>(
         direction: debit ? "DEBIT" as const : "CREDIT" as const,
         description: transaction.description ?? "",
         amount,
+        fee: transaction.fee?.toString() ?? "0.00",
         debit: debit ? amount : "0.00",
         credit: debit ? "0.00" : amount,
         balance: runningBalanceById.get(transaction._id.toString()) ?? "0.00",
@@ -129,7 +132,7 @@ export function calculateCompleteStatementBalances<T extends OrderedStatementTra
 
 async function findAccountStatementTransactions(accountId: Types.ObjectId, endDate?: string) {
   const filter: Record<string, unknown> = {
-    status: "COMPLETED",
+    status: { $in: ["COMPLETED", "REVERSED"] },
     transactionType: { $in: ["DEPOSIT", "WITHDRAWAL", "TRANSFER", "LOAN_DISBURSEMENT", "LOAN_REPAYMENT"] },
     $or: [{ fromAccount: accountId }, { toAccount: accountId }],
   };
@@ -140,7 +143,7 @@ async function findAccountStatementTransactions(accountId: Types.ObjectId, endDa
   }
 
   return Transaction.find(filter)
-    .select("transactionId transactionType fromAccount toAccount amount description createdAt")
+    .select("transactionId transactionType fromAccount toAccount amount fee description status reversalOf reversedAt reversalReason createdAt")
     .sort({ createdAt: 1, _id: 1 })
     .lean();
 }

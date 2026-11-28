@@ -48,6 +48,7 @@ import { GET as getMyTransactions } from "../src/app/api/v1/transactions/route";
 import { GET as getMyTransaction } from "../src/app/api/v1/transactions/[id]/route";
 import { generateAccountNumber } from "../src/lib/account-number";
 import { createBankAccountWithRetry } from "../src/lib/bank-account-creation";
+import { accountTypeLabel } from "../src/lib/account-type-labels";
 import { generateTransactionId } from "../src/lib/transaction-id";
 import {
   getDashboardPath,
@@ -1646,7 +1647,7 @@ test("account statement CSV includes balances, safely escapes cells, and protect
   });
   const content = csv.slice(1);
   assert.equal(csv.charCodeAt(0), 0xFEFF);
-  assert.ok(content.startsWith('"Date","Transaction ID","Type","Description","Debit (BDT)","Credit (BDT)","Balance (BDT)"\r\n'));
+  assert.ok(content.startsWith('"Date","Transaction ID","Type","Description","Debit (BDT)","Credit (BDT)","Fee (BDT)","Balance (BDT)"\r\n'));
   assert.ok(content.includes('"OPENING_BALANCE","Opening balance (2026-01-01 to 2026-01-31)"'));
   assert.ok(content.includes('"Monthly, ""salary""\r\ncredit"'));
   assert.ok(content.includes('"\'=HYPERLINK(""https://example.invalid"")"'));
@@ -2088,7 +2089,7 @@ test(
       const inactiveResponse = await login(
         loginRequest({ email: inactiveEmail, password }),
       );
-      assert.equal(inactiveResponse.status, 403);
+      assert.equal(inactiveResponse.status, 401);
       assert.equal(inactiveResponse.headers.has("set-cookie"), false);
     } finally {
       if (mongoose.connection.readyState === 1) {
@@ -2288,6 +2289,8 @@ test("bank account schemas are strict and Decimal128 balances reject negative am
   const userId = new mongoose.Types.ObjectId();
   const valid = createBankAccountSchema.safeParse({ userId: userId.toString(), accountType: "SAVINGS" });
   assert.equal(valid.success, true);
+  assert.equal(createBankAccountSchema.safeParse({ userId: userId.toString(), accountType: "CURRENT" }).success, true);
+  assert.equal(createBankAccountSchema.safeParse({ userId: userId.toString(), accountType: "BUSINESS" }).success, true);
   assert.equal(createBankAccountSchema.safeParse({ userId: "bad-id", accountType: "SAVINGS" }).success, false);
   assert.equal(createBankAccountSchema.safeParse({ userId: userId.toString(), accountType: "LOAN" }).success, false);
   assert.equal(createBankAccountSchema.safeParse({ userId: userId.toString(), accountType: "CURRENT", balance: 200 }).success, false);
@@ -2326,6 +2329,15 @@ test("bank account schemas are strict and Decimal128 balances reject negative am
     accountType: "LOAN",
   });
   await assert.rejects(() => invalidTypeAccount.validate());
+  const businessAccount = new BankAccount({
+    accountNumber: generateAccountNumber(),
+    userId,
+    accountType: "BUSINESS",
+  });
+  await businessAccount.validate();
+  assert.equal(accountTypeLabel("SAVINGS"), "Savings Account");
+  assert.equal(accountTypeLabel("CURRENT"), "Current Account");
+  assert.equal(accountTypeLabel("BUSINESS"), "Business Account");
   assert.equal(/^NB[\dA-F]{16}$/.test(generateAccountNumber()), true);
 });
 
@@ -2397,6 +2409,12 @@ test(
       assert.equal((await createAdminAccount(accountRequest("/admin/accounts", tokens.customer, "POST", {
         userId: customer._id.toString(), accountType: "SAVINGS",
       }))).status, 403);
+      assert.equal((await createAdminAccount(accountRequest("/admin/accounts", tokens.customer, "POST", {
+        userId: customer._id.toString(), accountType: "BUSINESS",
+      }))).status, 403);
+      assert.equal((await createAdminAccount(accountRequest("/admin/accounts", tokens.staff, "POST", {
+        userId: customer._id.toString(), accountType: "LOAN",
+      }))).status, 400);
       assert.equal((await createAdminAccount(accountRequest("/admin/accounts", tokens.admin, "POST", {
         userId: customer._id.toString(), accountType: "SAVINGS", balance: 100,
       }))).status, 400);
@@ -2432,12 +2450,22 @@ test(
       createdAccountNumbers.push(secondBody.data.account.accountNumber);
 
       const otherResponse = await createAdminAccount(accountRequest("/admin/accounts", tokens.admin, "POST", {
-        userId: otherCustomer._id.toString(), accountType: "SAVINGS",
+        userId: otherCustomer._id.toString(), accountType: "BUSINESS",
       }));
-      const otherBody = await otherResponse.json() as { data: { account: { id: string; accountNumber: string } } };
+      const otherBody = await otherResponse.json() as { data: { account: { id: string; accountNumber: string; accountType: string } } };
       assert.equal(otherResponse.status, 201);
+      assert.equal(otherBody.data.account.accountType, "BUSINESS");
       createdAccountIds.push(otherBody.data.account.id);
       createdAccountNumbers.push(otherBody.data.account.accountNumber);
+
+      const staffBusinessResponse = await createAdminAccount(accountRequest("/admin/accounts", tokens.staff, "POST", {
+        userId: customer._id.toString(), accountType: "BUSINESS",
+      }));
+      const staffBusinessBody = await staffBusinessResponse.json() as { data: { account: { id: string; accountNumber: string; accountType: string } } };
+      assert.equal(staffBusinessResponse.status, 201);
+      assert.equal(staffBusinessBody.data.account.accountType, "BUSINESS");
+      createdAccountIds.push(staffBusinessBody.data.account.id);
+      createdAccountNumbers.push(staffBusinessBody.data.account.accountNumber);
 
       const duplicateAccount = new BankAccount({
         accountNumber: firstNumber,
@@ -2450,11 +2478,12 @@ test(
         const response = await getAdminAccounts(accountRequest(`/admin/accounts?search=${encodeURIComponent(suffix)}&page=1&limit=2`, token));
         assert.equal(response.status, 200);
         if (token === tokens.admin) {
-          const body = await response.json() as { data: { accounts: unknown[]; total: number; page: number; totalPages: number } };
+           const body = await response.json() as { data: { accounts: Array<{ accountType: string }>; total: number; page: number; totalPages: number } };
           assert.equal(body.data.accounts.length, 2);
-          assert.equal(body.data.total, 3);
+           assert.equal(body.data.total, 4);
           assert.equal(body.data.page, 1);
           assert.equal(body.data.totalPages, 2);
+           assert.ok(body.data.accounts.every((account) => ["SAVINGS", "CURRENT", "BUSINESS"].includes(account.accountType)));
         }
       }
       const filteredResponse = await getAdminAccounts(accountRequest(
@@ -2464,6 +2493,14 @@ test(
       const filteredBody = await filteredResponse.json() as { data: { accounts: Array<{ id: string; accountHolder: { email: string } }>; total: number } };
       assert.equal(filteredBody.data.total, 1);
       assert.equal(filteredBody.data.accounts[0].accountHolder.email, emails.customer);
+      const businessFilterResponse = await getAdminAccounts(accountRequest(
+        `/admin/accounts?search=${encodeURIComponent(suffix)}&accountType=BUSINESS&status=ACTIVE`,
+        tokens.admin,
+      ));
+      const businessFilterBody = await businessFilterResponse.json() as { data: { accounts: Array<{ id: string; accountHolder: { email: string } }>; total: number } };
+      assert.equal(businessFilterResponse.status, 200);
+      assert.equal(businessFilterBody.data.total, 2);
+      assert.ok(businessFilterBody.data.accounts.every((account) => [emails.customer, emails.otherCustomer].includes(account.accountHolder.email)));
       const detailsResponse = await getAdminAccount(accountRequest(`/admin/accounts/${firstId}`, tokens.staff), {
         params: Promise.resolve({ id: firstId }),
       });
@@ -2477,10 +2514,11 @@ test(
       })).status, 404);
 
       const ownAccountsResponse = await getMyAccounts(accountRequest("/accounts", tokens.customer));
-      const ownAccountsBody = await ownAccountsResponse.json() as { data: { accounts: Array<{ id: string }> } };
+       const ownAccountsBody = await ownAccountsResponse.json() as { data: { accounts: Array<{ id: string; accountType: string }> } };
       assert.equal(ownAccountsResponse.status, 200);
-      assert.equal(ownAccountsBody.data.accounts.length, 2);
-      assert.deepEqual(new Set(ownAccountsBody.data.accounts.map((account) => account.id)), new Set(createdAccountIds.slice(0, 2)));
+       assert.equal(ownAccountsBody.data.accounts.length, 3);
+       assert.deepEqual(new Set(ownAccountsBody.data.accounts.map((account) => account.id)), new Set([createdAccountIds[0], createdAccountIds[1], staffBusinessBody.data.account.id]));
+       assert.ok(ownAccountsBody.data.accounts.some((account) => account.accountType === "BUSINESS"));
       assert.equal((await getMyAccounts(accountRequest("/accounts", tokens.staff))).status, 403);
       assert.equal((await getMyAccount(accountRequest(`/accounts/${firstId}`, tokens.customer), {
         params: Promise.resolve({ id: firstId }),
@@ -3229,6 +3267,8 @@ test("transfer request validation is strict and requires a UUID idempotency key"
     idempotencyKey: randomUUID(),
   };
   assert.equal(createTransferSchema.safeParse(valid).success, true);
+  assert.equal(createTransferSchema.safeParse({ ...valid, recipientAccountNumber: undefined, destinationAccountId: "507f1f77bcf86cd799439012" }).success, true);
+  assert.equal(createTransferSchema.safeParse({ ...valid, destinationAccountId: "507f1f77bcf86cd799439012" }).success, false);
   assert.equal(createTransferSchema.safeParse({ ...valid, idempotencyKey: "retry" }).success, false);
   assert.equal(createTransferSchema.safeParse({ ...valid, idempotencyKey: "018f1d25-7b60-7b88-9d3b-223dcaab8e33" }).success, false);
   assert.equal(createTransferSchema.safeParse({ ...valid, amount: "1.001" }).success, false);
@@ -3308,7 +3348,7 @@ test(
       const [source, destination, ownOtherAccount] = await BankAccount.create([
         { accountNumber: generateAccountNumber(), userId: sender._id, accountType: "SAVINGS", balance: "100.00" },
         { accountNumber: generateAccountNumber(), userId: recipient._id, accountType: "CURRENT", balance: "10.00" },
-        { accountNumber: generateAccountNumber(), userId: sender._id, accountType: "CURRENT", balance: "2.00" },
+        { accountNumber: generateAccountNumber(), userId: sender._id, accountType: "BUSINESS", balance: "2.00" },
       ]);
       accountIds.push(source._id, destination._id, ownOtherAccount._id);
 
@@ -3394,6 +3434,87 @@ test(
       assert.equal((await getMyTransfer(accountRequest("/transfers/not-an-id", tokens.sender), {
         params: Promise.resolve({ id: "not-an-id" }),
       })).status, 404);
+
+      const ownTransferBody = {
+        fromAccountId: ownOtherAccount._id.toString(),
+        destinationAccountId: source._id.toString(),
+        amount: "1.25",
+        description: "Move savings",
+        transactionPin: "001234",
+        idempotencyKey: randomUUID(),
+      };
+      const ownTransferResponse = await createTransfer(accountRequest("/transfers", tokens.sender, "POST", ownTransferBody));
+      const ownTransferResult = await ownTransferResponse.json() as { data: { transfer: { id: string; fromAccount: { id: string } | null; toAccount: { id: string } | null }; replayed: boolean } };
+      assert.equal(ownTransferResponse.status, 201);
+      assert.equal(ownTransferResult.data.replayed, false);
+      assert.equal(ownTransferResult.data.transfer.fromAccount?.id, ownOtherAccount._id.toString());
+      assert.equal(ownTransferResult.data.transfer.toAccount?.id, source._id.toString());
+      transactionIds.push(new mongoose.Types.ObjectId(ownTransferResult.data.transfer.id));
+      assert.equal((await BankAccount.findById(ownOtherAccount._id))?.balance.toString(), "0.75");
+      assert.equal((await BankAccount.findById(source._id))?.balance.toString(), "66.00");
+      assert.equal(await Transaction.countDocuments({ idempotencyKey: ownTransferBody.idempotencyKey }), 1);
+      assert.equal(await Notification.countDocuments({ relatedEntityId: ownTransferResult.data.transfer.id }), 2);
+      const ownHistoryResponse = await getMyTransfers(accountRequest("/transfers?page=1&limit=10", tokens.sender));
+      const ownHistory = await ownHistoryResponse.json() as { data: { transfers: Array<{ id: string; direction: string }> } };
+      assert.equal(ownHistoryResponse.status, 200);
+      assert.ok(ownHistory.data.transfers.some((transfer) =>
+        transfer.id === ownTransferResult.data.transfer.id && transfer.direction === "SENT",
+      ));
+
+      const ownReplayResponse = await createTransfer(accountRequest("/transfers", tokens.sender, "POST", ownTransferBody));
+      assert.equal(ownReplayResponse.status, 200);
+      assert.equal((await ownReplayResponse.json() as { data: { replayed: boolean } }).data.replayed, true);
+      assert.equal((await BankAccount.findById(ownOtherAccount._id))?.balance.toString(), "0.75");
+      assert.equal((await BankAccount.findById(source._id))?.balance.toString(), "66.00");
+
+      assert.equal((await createTransfer(accountRequest("/transfers", tokens.sender, "POST", {
+        ...ownTransferBody,
+        destinationAccountId: ownOtherAccount._id.toString(),
+        idempotencyKey: randomUUID(),
+      }))).status, 400);
+      assert.equal((await createTransfer(accountRequest("/transfers", tokens.sender, "POST", {
+        ...ownTransferBody,
+        destinationAccountId: destination._id.toString(),
+        idempotencyKey: randomUUID(),
+      }))).status, 404);
+      await BankAccount.updateOne({ _id: source._id }, { $set: { status: "FROZEN" } });
+      assert.equal((await createTransfer(accountRequest("/transfers", tokens.sender, "POST", {
+        ...ownTransferBody,
+        idempotencyKey: randomUUID(),
+      }))).status, 404);
+      await BankAccount.updateOne({ _id: source._id }, { $set: { status: "ACTIVE" } });
+      await BankAccount.updateOne({ _id: ownOtherAccount._id }, { $set: { status: "FROZEN" } });
+      assert.equal((await createTransfer(accountRequest("/transfers", tokens.sender, "POST", {
+        ...ownTransferBody,
+        idempotencyKey: randomUUID(),
+      }))).status, 404);
+      await BankAccount.updateOne({ _id: ownOtherAccount._id }, { $set: { status: "ACTIVE" } });
+      assert.equal((await createTransfer(accountRequest("/transfers", tokens.sender, "POST", {
+        ...ownTransferBody,
+        amount: "1.00",
+        idempotencyKey: randomUUID(),
+      }))).status, 409);
+      assert.equal((await createTransfer(accountRequest("/transfers", tokens.sender, "POST", {
+        ...ownTransferBody,
+        transactionPin: "999999",
+        idempotencyKey: randomUUID(),
+      }))).status, 400);
+      await BankAccount.updateOne({ _id: ownOtherAccount._id }, {
+        $set: { "transactionLimits.maximumSingleTransferAmount": mongoose.Types.Decimal128.fromString("1.00") },
+      });
+      assert.equal((await createTransfer(accountRequest("/transfers", tokens.sender, "POST", {
+        ...ownTransferBody,
+        amount: "1.01",
+        idempotencyKey: randomUUID(),
+      }))).status, 409);
+
+      Transaction.create = (async () => { throw new Error("Test own-account transaction insert failure."); }) as typeof Transaction.create;
+      const failedOwnTransfer = { ...ownTransferBody, amount: "0.25", idempotencyKey: randomUUID() };
+      assert.equal((await createTransfer(accountRequest("/transfers", tokens.sender, "POST", failedOwnTransfer))).status, 500);
+      assert.equal((await BankAccount.findById(ownOtherAccount._id))?.balance.toString(), "0.75");
+      assert.equal((await BankAccount.findById(source._id))?.balance.toString(), "66.00");
+      assert.equal(await Transaction.countDocuments({ idempotencyKey: failedOwnTransfer.idempotencyKey }), 0);
+      Transaction.create = originalTransactionCreate;
 
       const concurrentBody = { ...transferBody, amount: "5.00", idempotencyKey: randomUUID() };
       const concurrentResponses = await Promise.all([

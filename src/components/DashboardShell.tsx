@@ -80,6 +80,7 @@ const roleContent: Record<DashboardRole, { workspace: string; title: string; nav
     nav: [
       { label: "Overview", icon: LayoutDashboard, href: "/admin/dashboard" },
       { label: "Users", icon: Users, href: "/admin/users" },
+      { label: "Customer risk", icon: AlertTriangle, href: "/admin/customers/risk" },
       { label: "Customer verification", icon: ShieldCheck, href: "/admin/customers/verification" },
       { label: "Accounts", icon: Building2, href: "/admin/accounts" },
       { label: "Transactions", icon: Activity, href: "/admin/transactions" },

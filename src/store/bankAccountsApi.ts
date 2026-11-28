@@ -1,6 +1,6 @@
 import { baseApi } from "@/store/api";
 
-export type AccountType = "SAVINGS" | "CURRENT";
+export type AccountType = "SAVINGS" | "CURRENT" | "BUSINESS";
 export type AccountStatus = "ACTIVE" | "INACTIVE" | "FROZEN" | "CLOSED";
 export type AccountTransactionLimits = {
   dailyTransferLimit: string | null;

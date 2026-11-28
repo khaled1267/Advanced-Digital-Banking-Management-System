@@ -3,6 +3,7 @@ import mongoose, { Schema, type InferSchemaType } from "mongoose";
 export const USER_ROLES = ["ADMIN", "STAFF", "CUSTOMER"] as const;
 export const USER_STATUSES = ["ACTIVE", "INACTIVE"] as const;
 export const CUSTOMER_VERIFICATION_STATUSES = ["PENDING", "VERIFIED", "REJECTED"] as const;
+export const CUSTOMER_RISK_STATUSES = ["CLEAR", "SUSPICIOUS", "BLOCKED"] as const;
 
 const userSchema = new Schema(
   {
@@ -80,6 +81,12 @@ const userSchema = new Schema(
       type: String,
       trim: true,
       maxlength: 500,
+    },
+    customerRiskStatus: {
+      type: String,
+      enum: CUSTOMER_RISK_STATUSES,
+      default: "CLEAR",
+      required: true,
     },
   },
   { timestamps: true },

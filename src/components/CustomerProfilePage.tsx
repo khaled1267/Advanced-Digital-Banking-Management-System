@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { AlertCircle, BadgeCheck, Camera, Check, CreditCard, LoaderCircle, LockKeyhole, Mail, Pencil, ShieldCheck, Upload, UserRound, X } from "lucide-react";
 import { profileUpdateSchema, transactionPinUpdateSchema, validateProfileImage } from "@/lib/validation/profile";
+import { accountTypeLabel } from "@/lib/account-type-labels";
 import { useCreateAvatarUploadSignatureMutation, useCustomerProfileQuery, useFinalizeAvatarUploadMutation, useRemoveAvatarMutation, useTransactionPinStatusQuery, useUpdateCustomerProfileMutation, useUpdateTransactionPinMutation } from "@/store/authApi";
 
 function initialsFor(name: string) {
@@ -217,7 +218,7 @@ export function CustomerProfilePage() {
         <section className="rounded-2xl border border-white/[0.07] bg-[#10182b] p-5 sm:p-6" aria-labelledby="account-info-heading">
           <div className="flex items-center justify-between gap-3"><div><h2 id="account-info-heading" className="text-sm font-semibold text-slate-100">Account information</h2><p className="mt-1 text-[11px] text-slate-400">Accounts linked to your profile.</p></div><CreditCard size={17} className="text-blue-300" /></div>
           <p className="mt-5 text-3xl font-semibold tracking-tight text-slate-100">{data.data.accounts.length}<span className="ml-2 text-xs font-medium text-slate-400">{data.data.accounts.length === 1 ? "account" : "accounts"}</span></p>
-          {data.data.accounts.length ? <ul className="mt-4 divide-y divide-white/[0.07]">{data.data.accounts.map((account) => <li key={account.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="font-mono text-xs font-semibold text-slate-200">{account.maskedAccountNumber}</p><p className="mt-1 text-[10px] text-slate-500">{account.accountType === "SAVINGS" ? "Savings" : "Current"} · Opened {formatDate(account.createdAt)}</p></div><span className="shrink-0 rounded-full bg-white/[0.06] px-2 py-1 text-[9px] font-semibold text-slate-300">{account.status}</span></li>)}</ul> : <p className="mt-4 rounded-xl border border-dashed border-white/10 px-3 py-4 text-center text-xs text-slate-400">No accounts are linked to your profile yet.</p>}
+          {data.data.accounts.length ? <ul className="mt-4 divide-y divide-white/[0.07]">{data.data.accounts.map((account) => <li key={account.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="font-mono text-xs font-semibold text-slate-200">{account.maskedAccountNumber}</p><p className="mt-1 text-[10px] text-slate-500">{accountTypeLabel(account.accountType)} · Opened {formatDate(account.createdAt)}</p></div><span className="shrink-0 rounded-full bg-white/[0.06] px-2 py-1 text-[9px] font-semibold text-slate-300">{account.status}</span></li>)}</ul> : <p className="mt-4 rounded-xl border border-dashed border-white/10 px-3 py-4 text-center text-xs text-slate-400">No accounts are linked to your profile yet.</p>}
         </section>
 
         <section className="rounded-2xl border border-white/[0.07] bg-[#10182b] p-5 sm:p-6" aria-labelledby="photo-settings-heading">

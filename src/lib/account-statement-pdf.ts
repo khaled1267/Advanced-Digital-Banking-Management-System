@@ -20,6 +20,7 @@ export type AccountStatementPdfData = {
     description: string;
     debit: string;
     credit: string;
+    fee?: string;
     balance: string;
     createdAt: Date | string;
   }>;
@@ -38,12 +39,13 @@ const COLORS = {
 const PAGE_MARGIN = 38;
 const FOOTER_SPACE = 38;
 const TABLE_COLUMNS = [
-  { label: "Date", width: 61, align: "left" as const },
-  { label: "Transaction ID", width: 98, align: "left" as const },
-  { label: "Description", width: 144, align: "left" as const },
-  { label: "Debit (BDT)", width: 68, align: "right" as const },
-  { label: "Credit (BDT)", width: 68, align: "right" as const },
-  { label: "Balance (BDT)", width: 80, align: "right" as const },
+  { label: "Date", width: 58, align: "left" as const },
+  { label: "Transaction ID", width: 92, align: "left" as const },
+  { label: "Description", width: 130, align: "left" as const },
+  { label: "Debit (BDT)", width: 62, align: "right" as const },
+  { label: "Credit (BDT)", width: 62, align: "right" as const },
+  { label: "Fee (BDT)", width: 50, align: "right" as const },
+  { label: "Balance (BDT)", width: 65, align: "right" as const },
 ];
 
 function formatBdt(value: string) {
@@ -121,6 +123,7 @@ function drawRow(doc: PdfDocument, data: AccountStatementPdfData["transactions"]
     description,
     data.debit === "0.00" ? "—" : formatBdt(data.debit).replace("BDT ", ""),
     data.credit === "0.00" ? "—" : formatBdt(data.credit).replace("BDT ", ""),
+    data.fee && data.fee !== "0.00" ? formatBdt(data.fee).replace("BDT ", "") : "0.00",
     formatBdt(data.balance).replace("BDT ", ""),
   ];
   let x = PAGE_MARGIN;

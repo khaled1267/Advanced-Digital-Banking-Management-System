@@ -10,16 +10,22 @@ const dateSchema = z.iso.date();
 
 export const createTransferSchema = z.strictObject({
   fromAccountId: objectIdSchema,
+  destinationAccountId: objectIdSchema.optional(),
   recipientAccountNumber: z
     .string()
     .trim()
     .transform((value) => value.toUpperCase())
-    .pipe(z.string().regex(/^NB[A-F\d]{16}$/)),
+    .pipe(z.string().regex(/^NB[A-F\d]{16}$/))
+    .optional(),
   amount: z.string().trim().refine(isPositiveBdtDecimal, "Enter a positive BDT amount with at most two decimal places."),
   description: z.string().trim().max(120).optional(),
   transactionPin: z.string().regex(/^\d{6}$/, "Transaction PIN must contain six digits."),
   idempotencyKey: requestKeySchema,
-});
+}).refine(
+  ({ destinationAccountId, recipientAccountNumber }) =>
+    Boolean(destinationAccountId) !== Boolean(recipientAccountNumber),
+  { message: "Choose either an owned destination account or a customer account number." },
+);
 
 export const transferHistoryQuerySchema = z.strictObject({
   search: z.string().trim().max(100).optional(),

@@ -1,7 +1,7 @@
 import mongoose, { Schema, type InferSchemaType } from "mongoose";
 import { parseBdtPaisa } from "@/lib/bdt-money";
 
-export const ACCOUNT_TYPES = ["SAVINGS", "CURRENT"] as const;
+export const ACCOUNT_TYPES = ["SAVINGS", "CURRENT", "BUSINESS"] as const;
 export const ACCOUNT_STATUSES = ["ACTIVE", "INACTIVE", "FROZEN", "CLOSED"] as const;
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];

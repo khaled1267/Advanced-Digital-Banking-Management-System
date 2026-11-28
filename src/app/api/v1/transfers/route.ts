@@ -19,6 +19,8 @@ function operationErrorResponse(error: TransferOperationError) {
       return errorResponse(404, "Your active source account was not found.");
     case "RECIPIENT_UNAVAILABLE":
       return errorResponse(404, "An active BDT customer account was not found.");
+    case "OWN_DESTINATION_UNAVAILABLE":
+      return errorResponse(404, "An active BDT account owned by you was not found.");
     case "SELF_TRANSFER":
       return errorResponse(400, "You cannot transfer money to your own account.");
     case "INSUFFICIENT_BALANCE":

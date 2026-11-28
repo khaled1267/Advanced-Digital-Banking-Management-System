@@ -38,7 +38,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
         accountOwnershipCondition(accounts.map((account) => account._id)),
       ],
     })
-      .select("transactionId transactionType fromAccount toAccount amount currency status description createdAt updatedAt")
+      .select("transactionId transactionType fromAccount toAccount amount fee currency status description createdAt updatedAt")
       .lean();
     if (!transaction) {
       return NextResponse.json({ status: "error", message: "Transaction not found." }, { status: 404 });

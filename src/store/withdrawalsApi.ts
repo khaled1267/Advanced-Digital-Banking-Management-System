@@ -1,5 +1,5 @@
 import { baseApi } from "@/store/api";
-import type { AccountStatus } from "@/store/bankAccountsApi";
+import type { AccountStatus, AccountType } from "@/store/bankAccountsApi";
 
 export type WithdrawalStatus = "PENDING" | "APPROVED" | "REJECTED";
 export type WithdrawalRecord = {
@@ -14,7 +14,7 @@ export type WithdrawalRecord = {
   reviewedAt: string | null;
   createdAt: string;
   updatedAt: string;
-  account: { id: string; maskedAccountNumber: string; accountType: string; status: AccountStatus } | null;
+  account: { id: string; maskedAccountNumber: string; accountType: AccountType; status: AccountStatus } | null;
   customer?: { id: string; name: string; email: string } | null;
 };
 

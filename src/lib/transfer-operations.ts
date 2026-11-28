@@ -12,6 +12,7 @@ export class TransferOperationError extends Error {
     readonly code:
       | "SOURCE_ACCOUNT_UNAVAILABLE"
       | "RECIPIENT_UNAVAILABLE"
+      | "OWN_DESTINATION_UNAVAILABLE"
       | "SELF_TRANSFER"
       | "INSUFFICIENT_BALANCE"
       | "RECIPIENT_BALANCE_LIMIT"
@@ -42,7 +43,9 @@ async function findMatchingReplay(
   const existing = await existingQuery;
   if (!existing) return null;
 
-  let recipientQuery = BankAccount.findOne({ accountNumber: input.recipientAccountNumber }).select("_id");
+  let recipientQuery = input.destinationAccountId
+    ? BankAccount.findOne({ _id: input.destinationAccountId, userId: customerId }).select("_id")
+    : BankAccount.findOne({ accountNumber: input.recipientAccountNumber }).select("_id");
   if (session) recipientQuery = recipientQuery.session(session);
   const recipient = await recipientQuery;
   const requestedPaisa = parseBdtPaisa(input.amount);
@@ -76,13 +79,24 @@ async function executeInSession(
   }).select("_id balance transactionLimits").session(session);
   if (!sender) throw new TransferOperationError("SOURCE_ACCOUNT_UNAVAILABLE");
 
-  const recipient = await BankAccount.findOne({ accountNumber: input.recipientAccountNumber })
-    .select("_id userId status currency")
-    .session(session);
-  if (!recipient || recipient.status !== "ACTIVE" || recipient.currency !== "BDT") {
+  if (input.destinationAccountId && input.destinationAccountId.toLowerCase() === input.fromAccountId.toLowerCase()) {
+    throw new TransferOperationError("SELF_TRANSFER");
+  }
+  const recipient = input.destinationAccountId
+    ? await BankAccount.findOne({ _id: input.destinationAccountId, userId: customerId })
+        .select("_id userId status currency")
+        .session(session)
+    : await BankAccount.findOne({ accountNumber: input.recipientAccountNumber })
+        .select("_id userId status currency")
+        .session(session);
+  if (input.destinationAccountId) {
+    if (!recipient || recipient.status !== "ACTIVE" || recipient.currency !== "BDT") {
+      throw new TransferOperationError("OWN_DESTINATION_UNAVAILABLE");
+    }
+  } else if (!recipient || recipient.status !== "ACTIVE" || recipient.currency !== "BDT") {
     throw new TransferOperationError("RECIPIENT_UNAVAILABLE");
   }
-  if (recipient.userId.toString() === customerId.toString()) {
+  if (!input.destinationAccountId && recipient.userId.toString() === customerId.toString()) {
     throw new TransferOperationError("SELF_TRANSFER");
   }
   const recipientCustomer = await User.findOne({

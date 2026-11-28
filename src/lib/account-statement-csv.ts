@@ -12,12 +12,13 @@ export type AccountStatementCsvData = {
     description: string;
     debit: string;
     credit: string;
+    fee?: string;
     balance: string;
     createdAt: Date | string;
   }>;
 };
 
-const CSV_HEADERS = ["Date", "Transaction ID", "Type", "Description", "Debit (BDT)", "Credit (BDT)", "Balance (BDT)"];
+const CSV_HEADERS = ["Date", "Transaction ID", "Type", "Description", "Debit (BDT)", "Credit (BDT)", "Fee (BDT)", "Balance (BDT)"];
 
 function formatBdt(value: string) {
   const paisa = parseBdtPaisa(value);
@@ -57,6 +58,7 @@ export function createAccountStatementCsv(data: AccountStatementCsvData) {
       `Opening balance (${period})`,
       "",
       "",
+      "",
       formatBdt(data.openingBalance),
     ]),
     ...data.transactions.map((transaction) => row([
@@ -66,6 +68,7 @@ export function createAccountStatementCsv(data: AccountStatementCsvData) {
       transaction.description,
       transaction.debit === "0.00" ? "" : formatBdt(transaction.debit),
       transaction.credit === "0.00" ? "" : formatBdt(transaction.credit),
+      transaction.fee && transaction.fee !== "0.00" ? formatBdt(transaction.fee) : "0.00",
       formatBdt(transaction.balance),
     ])),
     row([
@@ -73,6 +76,7 @@ export function createAccountStatementCsv(data: AccountStatementCsvData) {
       "",
       "CLOSING_BALANCE",
       `Closing balance (${period})`,
+      "",
       "",
       "",
       formatBdt(data.closingBalance),

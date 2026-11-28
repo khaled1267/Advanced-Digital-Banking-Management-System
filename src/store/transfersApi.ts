@@ -39,14 +39,17 @@ type TransferResponse = {
   status: "success";
   data: { transfer: TransferRecord; replayed?: boolean };
 };
-export type CreateTransferRequest = {
+type CreateTransferDetails = {
   fromAccountId: string;
-  recipientAccountNumber: string;
   amount: string;
   description?: string;
   transactionPin: string;
   idempotencyKey: string;
 };
+export type CreateTransferRequest = CreateTransferDetails & (
+  | { destinationAccountId: string; recipientAccountNumber?: never }
+  | { recipientAccountNumber: string; destinationAccountId?: never }
+);
 
 export const transfersApi = baseApi.injectEndpoints({
   endpoints: (build) => ({

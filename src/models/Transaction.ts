@@ -56,6 +56,17 @@ const transactionSchema = new Schema(
         message: "Transaction amount must be greater than zero.",
       },
     },
+    fee: {
+      type: Schema.Types.Decimal128,
+      default: () => mongoose.Types.Decimal128.fromString("0.00"),
+      validate: {
+        validator(value: mongoose.Types.Decimal128) {
+          const amount = value?.toString();
+          return amount !== undefined && /^\d{1,32}(?:\.\d{1,2})?$/.test(amount);
+        },
+        message: "Transaction fee must be a non-negative BDT amount with up to two decimal places.",
+      },
+    },
     currency: {
       type: String,
       enum: ["BDT"],
@@ -85,6 +96,11 @@ const transactionSchema = new Schema(
       immutable: true,
       default: undefined,
     },
+    reversalOf: { type: Schema.Types.ObjectId, ref: "Transaction", immutable: true, default: undefined },
+    reversedBy: { type: Schema.Types.ObjectId, ref: "User", immutable: true, default: undefined },
+    reversedAt: { type: Date, immutable: true, default: undefined },
+    reversalReason: { type: String, trim: true, maxlength: 500, immutable: true, default: undefined },
+    reversalTransaction: { type: Schema.Types.ObjectId, ref: "Transaction", default: undefined },
   },
   { timestamps: true },
 );
@@ -92,6 +108,7 @@ const transactionSchema = new Schema(
 transactionSchema.index({ fromAccount: 1, createdAt: -1 });
 transactionSchema.index({ toAccount: 1, createdAt: -1 });
 transactionSchema.index({ status: 1, createdAt: -1 });
+transactionSchema.index({ reversalOf: 1 }, { unique: true, partialFilterExpression: { reversalOf: { $type: "objectId" } }, name: "unique_reversal_per_transaction" });
 transactionSchema.index({ transactionType: 1, createdAt: -1 });
 transactionSchema.index(
   { loanId: 1 },

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AlertCircle, ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, Download, FileText, RefreshCw, Search, Wallet } from "lucide-react";
 import { accountStatementSelectionKey, calculateStatementPageTotals, createStatementDownloadUrl } from "@/lib/account-statement-client";
+import { accountTypeLabel } from "@/lib/account-type-labels";
 import type { DashboardRole } from "@/components/DashboardShell";
 import { formatBdtPaisa, parseBdtPaisa } from "@/lib/bdt-money";
 import {
@@ -66,7 +67,7 @@ function formatTransactionDate(value: string) {
 
 function displayAccount(account: BankAccount) {
   const holder = account.accountHolder?.name ? ` · ${account.accountHolder.name}` : "";
-  return `${account.accountNumber} · ${account.accountType}${holder}`;
+  return `${account.accountNumber} · ${accountTypeLabel(account.accountType)}${holder}`;
 }
 
 function StatementMetric({
@@ -125,6 +126,7 @@ function TransactionTable({ transactions }: { transactions: AccountStatementTran
             <th className="px-4 py-3.5 font-semibold">Description</th>
             <th className="px-4 py-3.5 text-right font-semibold">Debit</th>
             <th className="px-4 py-3.5 text-right font-semibold">Credit</th>
+            <th className="px-4 py-3.5 text-right font-semibold">Fee</th>
             <th className="px-5 py-3.5 text-right font-semibold">Balance</th>
           </tr>
         </thead>
@@ -137,6 +139,7 @@ function TransactionTable({ transactions }: { transactions: AccountStatementTran
               <td className="max-w-[240px] px-4 py-4 text-xs text-slate-400"><span className="block truncate" title={transaction.description || "No description"}>{transaction.description || "—"}</span></td>
               <td className="whitespace-nowrap px-4 py-4 text-right text-xs font-medium text-slate-400">{transaction.debit === "0.00" ? "—" : moneyLabel(transaction.debit)}</td>
               <td className="whitespace-nowrap px-4 py-4 text-right text-xs font-medium text-emerald-200">{transaction.credit === "0.00" ? "—" : moneyLabel(transaction.credit)}</td>
+              <td className="whitespace-nowrap px-4 py-4 text-right text-xs font-medium text-slate-400">{moneyLabel(transaction.fee ?? "0.00")}</td>
               <td className="whitespace-nowrap px-5 py-4 text-right text-xs font-semibold text-slate-100">{moneyLabel(transaction.balance)}</td>
             </tr>
           ))}
@@ -291,7 +294,7 @@ export function AccountStatementPage({ role }: { role: DashboardRole }) {
           <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-100">Account statements</h1>
           <p className="mt-1 text-sm text-slate-400">Review completed account activity and download an official statement.</p>
         </div>
-        {selectedAccount && <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[10px] font-medium text-emerald-200">{selectedAccount.accountType} · {selectedAccount.currency}</span>}
+        {selectedAccount && <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[10px] font-medium text-emerald-200">{accountTypeLabel(selectedAccount.accountType)} · {selectedAccount.currency}</span>}
       </div>
 
       <section className="mb-5 rounded-2xl border border-white/[0.08] bg-[#10182b] p-4 shadow-[0_2px_8px_rgba(15,23,42,0.025)] sm:p-5">

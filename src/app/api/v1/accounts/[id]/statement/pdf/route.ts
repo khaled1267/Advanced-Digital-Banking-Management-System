@@ -1,4 +1,5 @@
 import { requireApiRoles } from "@/lib/admin-api";
+import { accountTypeLabel } from "@/lib/account-type-labels";
 import { getAccountStatement } from "@/lib/account-statement-queries";
 import { createAccountStatementPdf, createStatementFilename } from "@/lib/account-statement-pdf";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -51,7 +52,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       customerName: customer.name,
       customerEmail: customer.email,
       accountNumber: account.accountNumber,
-      accountType: account.accountType,
+      accountType: accountTypeLabel(account.accountType),
       currency: account.currency,
       startDate: parsed.data.startDate ?? null,
       endDate: parsed.data.endDate ?? null,

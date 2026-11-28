@@ -82,6 +82,8 @@ The application uses the Next.js App Router for the web interface and server-sid
 - Set or change a six-digit Transaction PIN using the current login password; the PIN hash is stored with Argon2id and is required for fund transfers.
 - View account-specific transfer limits; the server checks configured limits during transfers and preserves minimum balance for customer debits.
 
+Supported account types are **Savings Account**, **Current Account**, and **Business Account**. They all use the same account ownership, status, balance, and transaction-limit rules in this fictional banking assessment application.
+
 ### Staff Operations
 
 - Register Customer accounts and assist with bank account creation.
@@ -359,14 +361,18 @@ This project is an educational/demo application and has not been independently s
 
 ## Environment Variables
 
-Create a local `.env.local` file in the project root. Never commit real credentials.
+Create a local `.env.local` file in the project root. It is ignored by Git; never commit real credentials.
+Use demo-only database credentials for local work. The application reads `MONGODB_URI` and selects the database named by `MONGODB_DATABASE`; it does not fall back to `MONGODB_DEMO_URI`. The demo seed command reads `MONGODB_DEMO_URI` only and explicitly selects `banking_management_demo`.
 
 | Variable | Required | Description |
 |---|:---:|---|
-| `MONGODB_URI` | Yes | MongoDB connection URI. Keep credentials private. |
-| `MONGODB_DATABASE` | Yes | Application database name; development has used `banking_management`. |
-| `MONGODB_DEMO_URI` | For demo seeding | Separate MongoDB connection reserved for demo data; the seed command never uses `MONGODB_URI`. |
+| `MONGODB_URI` | Yes | Application connection URI. For local demo, use a database user limited to `banking_management_demo`; keep the URI private. |
+| `MONGODB_DATABASE` | Yes | Database selected by the application. Use `banking_management_demo` locally and the separately configured production database only in the Production environment. |
+| `MONGODB_DEMO_URI` | For demo seeding | Seed-only connection URI. The seed script never falls back to `MONGODB_URI` and explicitly selects `banking_management_demo`. |
 | `JWT_SECRET` | Yes | Strong, private secret used by the authentication implementation. |
+| `LOGIN_RATE_LIMIT_WINDOW_SECONDS` | Optional | Failed-login window and cooldown in seconds; defaults to `900` (15 minutes). |
+| `LOGIN_ACCOUNT_MAX_ATTEMPTS` | Optional | Maximum login checks per normalized account during the window; defaults to `5`. |
+| `LOGIN_IP_MAX_ATTEMPTS` | Optional | Maximum login checks per client IP during the window; defaults to `30`. |
 | `MONGODB_TEST_DATABASE` | For integration tests | Dedicated test database; development has used `banking_management_task26_test`. |
 | `RUN_DB_INTEGRATION_TESTS` | Optional | Set to `true` to opt in to database-backed tests; those tests also require a dedicated test database name. |
 | `CLOUDINARY_CLOUD_NAME` | For profile image storage | Cloudinary cloud name. |
@@ -376,13 +382,16 @@ Create a local `.env.local` file in the project root. Never commit real credenti
 Example template (replace placeholders with your own values):
 
 ```env
-MONGODB_URI="mongodb+srv://<username>:<password>@<cluster-host>/"
-MONGODB_DATABASE="banking_management"
-# Configure only for demo seeding, using a demo-only MongoDB deployment.
-MONGODB_DEMO_URI="mongodb+srv://<demo-user>:<demo-password>@<demo-cluster-host>/"
+MONGODB_URI="mongodb+srv://<demo-user>:<url-encoded-demo-password>@<cluster-host>/"
+MONGODB_DATABASE="banking_management_demo"
+# Seed-only URI; use a database user with access limited to banking_management_demo.
+MONGODB_DEMO_URI="mongodb+srv://<demo-user>:<url-encoded-demo-password>@<cluster-host>/"
 MONGODB_TEST_DATABASE="banking_management_task26_test"
 RUN_DB_INTEGRATION_TESTS="false"
 JWT_SECRET="<generate-a-long-random-secret>"
+LOGIN_RATE_LIMIT_WINDOW_SECONDS="900"
+LOGIN_ACCOUNT_MAX_ATTEMPTS="5"
+LOGIN_IP_MAX_ATTEMPTS="30"
 
 # Required to enable persistent profile-picture uploads
 CLOUDINARY_CLOUD_NAME=""
@@ -393,7 +402,12 @@ CLOUDINARY_API_SECRET=""
 Notes:
 
 - Use the actual variable names expected by the current source code and `.env.example`.
-- Do not paste secrets into README files, chat messages, screenshots, or Git commits.
+- Login limits are stored in MongoDB with hashed account/IP keys, atomic counter updates, and TTL expiry. Failed or unknown-account attempts consume a slot; successful authentication releases its slot. The account and IP limits both apply when a trusted client IP is supplied. Defaults are five attempts per account and thirty per IP in fifteen minutes. Configure the proxy to overwrite forwarded-IP headers before relying on IP-based limits.
+- Logout stores a keyed fingerprint of the JWT until its expiry; raw JWT values are never stored. Every request through the shared authorization helper checks the revocation collection. MongoDB must be available for login, logout revocation, and protected access; if it is unavailable, these operations fail closed. TTL cleanup is asynchronous, and requests also check the recorded expiry directly.
+- The URI values above are placeholders. Replace them only in ignored local environment files or a deployment's protected environment settings. Never paste real database passwords, URIs, API keys, or other secrets into README files, chat messages, screenshots, or Git commits.
+- For Local Demo, set `MONGODB_URI` to the demo-only database user's URI and `MONGODB_DATABASE` to `banking_management_demo`. Keep Production variables in the hosting provider's Production environment scope; set its production URI and database there without copying them into `.env.local`. Preview environments should use their own non-production database user and database.
+- A separate Atlas cluster is not required for database-level isolation, but sharing a cluster is logical isolation only: the databases still share cluster availability and resources. In Atlas Database Access, create a database user and grant only the built-in `readWrite` role on `banking_management_demo`. Remove any broader roles such as access to all databases. Do not grant this demo user access to `banking_management` or other production databases. Atlas project users and MongoDB database users are different identities.
+- Keep the application demo login accounts below separate from MongoDB database users. The application credentials are public sandbox credentials for fictional demo accounts; they are not database credentials and must not be reused as database passwords.
 - Use a separate database for integration tests.
 - PIN lockout counters are stored in MongoDB per Customer. Five incorrect PIN attempts in a rolling 15-minute window temporarily block transfer authorization for 15 minutes; a successful check or a password-authorized PIN change clears the counter.
 - No bank-wide financial default limits are configured. Existing and newly opened accounts remain usable with their existing behavior until an Admin sets account-specific limits; missing single/daily limits mean no additional cap, and missing minimum balance is treated as BDT 0.00.
@@ -525,11 +539,11 @@ Use a Preview Deployment for initial verification. Do not test financial operati
 
 ---
 
-## Demo Credentials
+## Public Sandbox Application Login Credentials
 
-These public demo credentials are for the dedicated `banking_management_demo` database only. They are not production credentials and must never be reused for real accounts.
+The three application roles below are required for the college demo. These are **public sandbox application login credentials** for fictional accounts in `banking_management_demo`; they are not MongoDB usernames or passwords. Anyone who can read this README can use them, so use them only for this isolated sandbox and never for real accounts. The accounts are available only if they have been provisioned in the demo database; their presence is not guaranteed by this documentation.
 
-| Role | Demo Email | Demo Password | Provisioning |
+| Application role | Public sandbox email | Public sandbox password | Provisioning |
 |---|---|---|---|
 | Admin | `admin.demo@northstar.test` | `Demo-Admin-2026-Northstar!` | `npm run seed:demo` |
 | Bank Staff | `staff.demo@northstar.test` | `Demo-Staff-2026-Northstar!` | `npm run seed:demo` |
@@ -537,7 +551,7 @@ These public demo credentials are for the dedicated `banking_management_demo` da
 
 ### Create or verify the demo accounts
 
-1. Configure `MONGODB_DEMO_URI` with credentials for a MongoDB deployment reserved for demo data. Do not point it at a production deployment. When you run the app to log in, configure its `MONGODB_URI` and `MONGODB_DATABASE` to use that same demo deployment and database.
+1. Configure `MONGODB_DEMO_URI` with a demo-only MongoDB database user's URI. It may connect to the same Atlas cluster as Production when the database user is restricted to `banking_management_demo`; do not use production database credentials. When running the app, configure its `MONGODB_URI` with a demo-only database user's URI and set `MONGODB_DATABASE` to `banking_management_demo`.
 2. From the project root, select the dedicated database and explicitly confirm the seed. The script uses only `MONGODB_DEMO_URI` and rejects production mode, any database name other than `banking_management_demo`, and any run without the confirmation value.
 
 PowerShell:
@@ -558,7 +572,7 @@ MONGODB_DATABASE=banking_management_demo MONGODB_DEMO_URI="<demo-only MongoDB co
 
 The command only creates missing demo identities. It checks every existing demo email before writing; a conflicting record or password stops the run without changing existing records. Passwords are stored as Argon2id hashes. After seeding, start the application against the same dedicated database and sign in at `/login` with each row above. The Admin, Staff, and Customer roles are returned by the normal login flow and control access through the existing server-side authorization checks.
 
-Do not publish these credentials as access to a live deployment. Anyone who can see this README can use the demo accounts in the dedicated demo database.
+These public sandbox application credentials are not suitable for a live deployment. Anyone who can see this README can use the demo accounts in the demo database. Never place MongoDB credentials in this table.
 
 **Before sharing demo access:**
 
@@ -594,4 +608,7 @@ Additional items requiring configuration or verification:
 
 ## Important Disclaimer
 
-Northstar is an educational/demo banking management project. It does not provide real banking services, connect to payment rails, or authorize real deposits, withdrawals, or transfers. Use synthetic accounts and test data only. Do not enter real customer information, card details, financial credentials, or production banking data.
+Northstar is an educational/demo banking management project. All banking workflows are simulated: it does not provide real banking services, connect to payment rails, or perform real-money deposits, withdrawals, or transfers. Use fictional accounts and test data only. Do not enter real customer information, card details, financial credentials, or production banking data.
+# Transaction fees
+
+Transaction records store a BDT fee field with a default of `0.00`. The application currently has no documented transaction charge policy, so it does not charge or deduct a fee. Older transaction records without a stored fee are presented as `0.00`.

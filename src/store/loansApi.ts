@@ -1,4 +1,5 @@
 import { baseApi } from "@/store/api";
+import type { AccountType } from "@/store/bankAccountsApi";
 
 export type LoanStatus = "PENDING" | "FORWARDED_TO_ADMIN" | "APPROVED" | "REJECTED" | "DISBURSED" | "PAID";
 
@@ -25,7 +26,7 @@ export type LoanRecord = {
   schedule: LoanInstallmentRecord[] | null;
   createdAt: string;
   updatedAt: string;
-  account: { id: string; maskedAccountNumber: string; accountType: string; status: string } | null;
+  account: { id: string; maskedAccountNumber: string; accountType: AccountType; status: string } | null;
   customer?: { id: string; name: string; email: string } | null;
   reviewer?: { id: string; name: string; email: string } | null;
 };

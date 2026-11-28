@@ -1,4 +1,5 @@
 import { baseApi } from "@/store/api";
+import type { AccountType } from "@/store/bankAccountsApi";
 
 export type AccountStatementQuery = {
   accountId: string;
@@ -15,6 +16,7 @@ export type AccountStatementTransaction = {
   direction: "DEBIT" | "CREDIT";
   description: string;
   amount: string;
+  fee?: string;
   debit: string;
   credit: string;
   balance: string;
@@ -27,7 +29,7 @@ export type AccountStatementResponse = {
     account: {
       id: string;
       accountNumber: string;
-      accountType: "SAVINGS" | "CURRENT";
+      accountType: AccountType;
       currency: "BDT";
     };
     period: { startDate: string | null; endDate: string | null };

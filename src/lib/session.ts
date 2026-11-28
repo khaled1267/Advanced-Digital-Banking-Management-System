@@ -42,7 +42,9 @@ export async function verifySessionToken(token: string) {
       audience: SESSION_AUDIENCE,
     });
 
-    return typeof payload.sub === "string" ? { userId: payload.sub } : null;
+    return typeof payload.sub === "string" && typeof payload.exp === "number"
+      ? { userId: payload.sub, expiresAt: new Date(payload.exp * 1000) }
+      : null;
   } catch {
     return null;
   }
