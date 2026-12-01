@@ -4,7 +4,8 @@ import { executeTransfer, TransferOperationError } from "@/lib/transfer-operatio
 import { getSafeTransaction } from "@/lib/transaction-queries";
 import { listMyTransfers } from "@/lib/transfer-queries";
 import { createTransferSchema, transferHistoryQuerySchema } from "@/lib/validation/transfer";
-import { verifyCustomerTransactionPin } from "@/lib/transaction-pin";
+import { getCustomerTransactionPinLock, verifyCustomerTransactionPin } from "@/lib/transaction-pin";
+import { BankAccount } from "@/models/BankAccount";
 import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -42,6 +43,19 @@ export async function POST(request: NextRequest) {
   const authorization = await requireApiRoles(request, ["CUSTOMER"]);
   if (!authorization.ok) return authorization.response;
 
+  try {
+    await connectToDatabase();
+    const lock = await getCustomerTransactionPinLock(authorization.user._id);
+    if (lock.locked) {
+      return NextResponse.json(
+        { status: "error", message: "Transaction PIN verification is temporarily locked. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(lock.retryAfterSeconds), "Cache-Control": "private, no-store" } },
+      );
+    }
+  } catch {
+    return errorResponse(500, "Could not verify transaction security.");
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -54,11 +68,36 @@ export async function POST(request: NextRequest) {
   try {
     await connectToDatabase();
     const { transactionPin, ...transferInput } = parsed.data;
+    const sourceAccount = await BankAccount.findOne({
+      _id: transferInput.fromAccountId,
+      userId: authorization.user._id,
+      status: "ACTIVE",
+      currency: "BDT",
+    }).select("_id");
+    if (!sourceAccount) return errorResponse(404, "Your active source account was not found.");
+    if (transferInput.destinationAccountId) {
+      const destinationAccount = await BankAccount.findOne({
+        _id: transferInput.destinationAccountId,
+        userId: authorization.user._id,
+        status: "ACTIVE",
+        currency: "BDT",
+      }).select("_id");
+      if (!destinationAccount) return errorResponse(404, "An active BDT account owned by you was not found.");
+    }
+
     const pinResult = await verifyCustomerTransactionPin(authorization.user._id, transactionPin);
     if (pinResult === "NOT_CONFIGURED") {
       return errorResponse(409, "Set up your Transaction PIN in your Customer Profile before transferring money.");
     }
-    if (pinResult !== "OK") {
+    if (pinResult === "RATE_LIMITED") {
+      const lock = await getCustomerTransactionPinLock(authorization.user._id);
+      const retryAfterSeconds = Math.max(lock.retryAfterSeconds, 1);
+      return NextResponse.json(
+        { status: "error", message: "Transaction PIN verification is temporarily locked. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(retryAfterSeconds), "Cache-Control": "private, no-store" } },
+      );
+    }
+    if (pinResult === "INVALID") {
       return errorResponse(400, "Transaction PIN is incorrect or temporarily unavailable. Please try again later.");
     }
     const result = await executeTransfer(authorization.user._id, transferInput);

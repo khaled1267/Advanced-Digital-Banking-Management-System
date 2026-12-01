@@ -8,6 +8,11 @@ export const TRANSACTION_PIN_LOCKOUT_MS = 15 * 60 * 1000;
 
 export type TransactionPinResult = "OK" | "NOT_CONFIGURED" | "INVALID" | "RATE_LIMITED";
 
+export type TransactionPinLockStatus = {
+  locked: boolean;
+  retryAfterSeconds: number;
+};
+
 function lockoutFilter(now: Date) {
   return {
     $or: [
@@ -28,7 +33,7 @@ async function recordFailedAttempt(userId: mongoose.Types.ObjectId, pinHash: str
     ],
   };
 
-  await User.collection.updateOne(
+  const result = await User.updateOne(
     { _id: userId, transactionPinHash: pinHash, ...lockoutFilter(now) },
     [
       {
@@ -53,7 +58,9 @@ async function recordFailedAttempt(userId: mongoose.Types.ObjectId, pinHash: str
         },
       },
     ],
+    { updatePipeline: true },
   );
+  return result.matchedCount === 1;
 }
 
 export async function verifyCustomerTransactionPin(
@@ -69,8 +76,8 @@ export async function verifyCustomerTransactionPin(
 
   const valid = await verifyTransactionPinHash(pin, user.transactionPinHash);
   if (!valid) {
-    await recordFailedAttempt(userId, user.transactionPinHash, now);
-    return "INVALID";
+    const recorded = await recordFailedAttempt(userId, user.transactionPinHash, now);
+    return recorded ? "INVALID" : "RATE_LIMITED";
   }
 
   const reset = await User.updateOne(
@@ -87,4 +94,21 @@ export async function verifyCustomerTransactionPin(
     },
   );
   return reset.matchedCount === 1 ? "OK" : "RATE_LIMITED";
+}
+
+/** Read the authenticated customer's lock state before parsing transaction input. */
+export async function getCustomerTransactionPinLock(
+  userId: mongoose.Types.ObjectId,
+  now = new Date(),
+): Promise<TransactionPinLockStatus> {
+  const user = await User.findOne({ _id: userId, role: "CUSTOMER", status: "ACTIVE" })
+    .select("+transactionPinLockedUntil")
+    .lean();
+  const lockUntil = user?.transactionPinLockedUntil;
+  if (!lockUntil || lockUntil <= now) return { locked: false, retryAfterSeconds: 0 };
+
+  return {
+    locked: true,
+    retryAfterSeconds: Math.max(1, Math.ceil((lockUntil.getTime() - now.getTime()) / 1000)),
+  };
 }

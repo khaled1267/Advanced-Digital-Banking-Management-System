@@ -326,7 +326,10 @@ test("session tokens verify their signature and subject", async () => {
     ) as Record<string, unknown>;
     segments[2] = `${segments[2][0] === "A" ? "B" : "A"}${segments[2].slice(1)}`;
 
-    assert.deepEqual(await verifySessionToken(token), { userId: "test-user-id" });
+    assert.deepEqual(await verifySessionToken(token), {
+      userId: "test-user-id",
+      expiresAt: new Date(Number(claims.exp) * 1000),
+    });
     assert.deepEqual(Object.keys(claims).sort(), ["aud", "exp", "iat", "iss", "sub"]);
     assert.equal(Number(claims.exp) - Number(claims.iat), 7 * 24 * 60 * 60);
     assert.equal(await verifySessionToken(segments.join(".")), null);

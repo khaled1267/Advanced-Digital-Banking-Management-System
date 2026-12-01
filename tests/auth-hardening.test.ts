@@ -113,12 +113,15 @@ test("logout revocation stores only a token fingerprint and stops applying after
     (token) => `fingerprint:${token.length}`,
   );
   const token = "opaque.jwt.value";
-  const expiresAt = new Date("2026-01-01T00:05:00Z");
+  const controlledNow = new Date("2030-06-15T12:00:00.000Z");
+  const expiresAt = new Date(controlledNow.getTime() + 5 * 60 * 1000);
+  const beforeExpiry = new Date(expiresAt.getTime() - 1);
   await service.revoke(token, expiresAt);
   assert.equal([...revoked.keys()].includes(token), false);
-  assert.equal(await service.isRevoked(token, new Date("2026-01-01T00:04:00Z")), true);
-  assert.equal(await isSessionAllowed(token, service.isRevoked), false);
+  assert.equal(await service.isRevoked(token, beforeExpiry), true);
+  assert.equal(await isSessionAllowed(token, (sessionToken) => service.isRevoked(sessionToken, beforeExpiry)), false);
   assert.equal(await service.isRevoked(token, expiresAt), false);
+  assert.equal(await isSessionAllowed(token, (sessionToken) => service.isRevoked(sessionToken, expiresAt)), true);
 });
 
 test("expired JWT is rejected before a database lookup", async () => {

@@ -161,9 +161,23 @@ test("PIN verification, transfer limits, minimum balance and withdrawal approval
       transactionPin: pin,
       idempotencyKey: key,
     }));
+    const invalidPayload = await transfer(request("/transfers", "POST", customerToken, { fromAccountId: source.id }));
+    assert.equal(invalidPayload.status, 400);
+    assert.equal((await User.findById(customer.id).select("+transactionPinFailedAttempts"))?.transactionPinFailedAttempts, 0);
+    const wrongOwnerResponse = await transfer(request("/transfers", "POST", customerToken, {
+      fromAccountId: destination.id,
+      recipientAccountNumber,
+      amount: "1.00",
+      transactionPin: "999999",
+      idempotencyKey: randomUUID(),
+    }));
+    assert.equal(wrongOwnerResponse.status, 404);
+    assert.equal((await User.findById(customer.id).select("+transactionPinFailedAttempts"))?.transactionPinFailedAttempts, 0);
+
     const beforeFailure = await BankAccount.findById(source.id).lean();
     const wrongPinResponse = await attemptTransfer("75.00", "999999");
     assert.equal(wrongPinResponse.status, 400);
+    assert.equal((await User.findById(customer.id).select("+transactionPinFailedAttempts"))?.transactionPinFailedAttempts, 1);
     assert.equal((await BankAccount.findById(source.id).lean())?.balance.toString(), beforeFailure?.balance.toString());
     assert.equal(await Transaction.countDocuments({ fromAccount: source._id }), 0);
 
@@ -207,7 +221,19 @@ test("PIN verification, transfer limits, minimum balance and withdrawal approval
     for (let index = 0; index < TRANSACTION_PIN_MAX_FAILED_ATTEMPTS; index += 1) {
       assert.equal(await verifyCustomerTransactionPin(customer._id, "999999"), "INVALID");
     }
-    assert.equal(await verifyCustomerTransactionPin(customer._id, "001234"), "RATE_LIMITED");
+    const balancesBeforeLockoutRetry = await BankAccount.find({ _id: { $in: [source._id, destination._id] } }).sort({ _id: 1 }).lean();
+    const completedBeforeLockoutRetry = await Transaction.countDocuments({ transactionType: "TRANSFER", status: "COMPLETED", fromAccount: source._id });
+    const lockedTransfer = await attemptTransfer("1.00", "001234");
+    assert.equal(lockedTransfer.status, 429);
+    assert.ok(Number(lockedTransfer.headers.get("Retry-After")) > 0);
+    assert.deepEqual(
+      (await BankAccount.find({ _id: { $in: [source._id, destination._id] } }).sort({ _id: 1 }).lean()).map((account) => account.balance.toString()),
+      balancesBeforeLockoutRetry.map((account) => account.balance.toString()),
+    );
+    assert.equal(await Transaction.countDocuments({ transactionType: "TRANSFER", status: "COMPLETED", fromAccount: source._id }), completedBeforeLockoutRetry);
+    await User.updateOne({ _id: customer._id }, { $set: { transactionPinLockedUntil: new Date(Date.now() - 1_000) } });
+    assert.equal(await verifyCustomerTransactionPin(customer._id, "001234"), "OK");
+    assert.equal((await User.findById(customer.id).select("+transactionPinFailedAttempts"))?.transactionPinFailedAttempts, 0);
     const changed = await setPin(request("/profile/transaction-pin", "POST", customerToken, { newPin: "000987", confirmPin: "000987", currentPassword: password }));
     assert.equal(changed.status, 200);
     assert.equal(await verifyCustomerTransactionPin(customer._id, "001234"), "INVALID");
@@ -216,6 +242,18 @@ test("PIN verification, transfer limits, minimum balance and withdrawal approval
     assert.equal(updatedUser?.passwordHash, passwordHash);
     assert.equal(await verifyPassword(password, updatedUser!.passwordHash), true);
     assert.equal((await login(request("/auth/login", "POST", undefined, { email: customer.email, password }))).status, 200);
+
+    await User.updateOne(
+      { _id: customer._id },
+      { $set: { transactionPinFailedAttempts: TRANSACTION_PIN_MAX_FAILED_ATTEMPTS - 1, transactionPinFailureWindowStartedAt: new Date() }, $unset: { transactionPinLockedUntil: 1 } },
+    );
+    const concurrentFailures = await Promise.all([
+      verifyCustomerTransactionPin(customer._id, "999999"),
+      verifyCustomerTransactionPin(customer._id, "999999"),
+    ]);
+    assert.ok(concurrentFailures.every((result) => result === "INVALID" || result === "RATE_LIMITED"));
+    assert.equal((await User.findById(customer.id).select("+transactionPinFailedAttempts"))?.transactionPinFailedAttempts, TRANSACTION_PIN_MAX_FAILED_ATTEMPTS);
+    assert.equal(await verifyCustomerTransactionPin(customer._id, "000987"), "RATE_LIMITED");
   } finally {
     await Promise.all([
       Transaction.deleteMany({ _id: { $in: createdTransactions } }),

@@ -50,11 +50,17 @@ export function CustomerTransferPage() {
   const [confirming, setConfirming] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [feedbackError, setFeedbackError] = useState(false);
+  const [pinCooldownSeconds, setPinCooldownSeconds] = useState(0);
   const retryKey = useRef("");
   const [createTransfer, createState] = useCreateTransferMutation();
   const selectedAccount = accounts.find((account) => account.id === fromAccountId);
   const ownDestinationAccounts = accounts.filter((account) => account.id !== fromAccountId);
   const selectedDestination = ownDestinationAccounts.find((account) => account.id === destinationAccountId);
+  useEffect(() => {
+    if (pinCooldownSeconds <= 0) return;
+    const timer = window.setTimeout(() => setPinCooldownSeconds((remaining) => Math.max(0, remaining - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [pinCooldownSeconds]);
   useEffect(() => {
     if (!pinStatusLoading && pinStatus?.data.configured === false) {
       router.replace("/profile#transaction-pin-heading");
@@ -77,7 +83,7 @@ export function CustomerTransferPage() {
   }
 
   async function submitTransfer() {
-    if (!selectedAccount || !amountValid || !recipientValid || exceedsBalance || !/^\d{6}$/.test(transactionPin) || !pinStatus?.data.configured) return;
+    if (pinCooldownSeconds > 0 || !selectedAccount || !amountValid || !recipientValid || exceedsBalance || !/^\d{6}$/.test(transactionPin) || !pinStatus?.data.configured) return;
     setFeedback("");
     if (!retryKey.current) retryKey.current = crypto.randomUUID();
     const request: CreateTransferRequest = {
@@ -104,6 +110,17 @@ export function CustomerTransferPage() {
     } catch (error: unknown) {
       setFeedback(apiMessage(error, "Could not complete the transfer. You can retry safely."));
       setFeedbackError(true);
+      const responseStatus = typeof error === "object" && error !== null && "status" in error ? error.status : undefined;
+      if (responseStatus === 429) {
+        const response = typeof error === "object" && error !== null && "meta" in error && typeof error.meta === "object" && error.meta !== null && "response" in error.meta
+          ? error.meta.response
+          : undefined;
+        const retryAfter = typeof response === "object" && response !== null && "headers" in response && typeof response.headers === "object" && response.headers !== null && "get" in response.headers && typeof response.headers.get === "function"
+          ? Number(response.headers.get("Retry-After"))
+          : Number.NaN;
+        setPinCooldownSeconds(Number.isSafeInteger(retryAfter) && retryAfter > 0 ? retryAfter : 15 * 60);
+        setTransactionPin("");
+      }
     }
   }
 
@@ -114,6 +131,7 @@ export function CustomerTransferPage() {
         <div className="flex items-start gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-400/10 text-slate-100"><ArrowLeftRight size={19}/></span><div><h2 className="text-sm font-semibold text-slate-100">New bank transfer</h2><p className="mt-1 text-xs text-slate-400">The transfer completes immediately after confirmation.</p></div></div>
         <div className="mt-5 space-y-4">
           {pinStatusLoading ? <p role="status" className="rounded-xl bg-white/[0.04] p-3 text-xs text-slate-400">Checking transfer security settings…</p> : pinStatusError ? <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.06] p-3 text-xs text-rose-200">Could not verify Transaction PIN settings. Refresh this page and try again.</p> : !pinStatus?.data.configured ? <div className="rounded-xl border border-amber-300/20 bg-amber-300/[0.06] p-3.5"><p className="text-xs font-semibold text-amber-100">Set up a Transaction PIN first</p><p className="mt-1 text-[11px] leading-5 text-slate-400">A six-digit PIN is required to authorize fund transfers.</p><Link href="/profile#transaction-pin-heading" className="mt-2 inline-flex text-xs font-semibold text-blue-200 hover:text-blue-100">Open Profile security settings</Link></div> : null}
+          {pinCooldownSeconds > 0 && <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.06] font-bold p-3 text-xL text-rose-200">PIN verification is temporarily locked. Try again in {Math.floor(pinCooldownSeconds / 60)}:{String(pinCooldownSeconds % 60).padStart(2, "0")}.</p>}
           <label className="block"><span className="mb-1.5 block text-xs font-medium text-slate-400">Transfer type</span><select className={inputClass} value={transferType} onChange={(event) => editField(() => { setTransferType(event.target.value as "CUSTOMER" | "OWN_ACCOUNT"); setDestinationAccountId(""); setRecipientAccountNumber(""); })}><option value="CUSTOMER">To another customer</option><option value="OWN_ACCOUNT">Between my accounts</option></select></label>
           <label className="block"><span className="mb-1.5 block text-xs font-medium text-slate-400">From account</span><select className={inputClass} value={fromAccountId} onChange={(event) => editField(() => setFromAccountId(event.target.value))} disabled={accountsLoading || accountsError || accounts.length === 0}><option value="">Choose an account</option>{accounts.map((account) => <option key={account.id} value={account.id}>{accountTypeLabel(account.accountType)} · {account.accountNumber}</option>)}</select>{accountsLoading && <span className="mt-1 block text-[10px] text-slate-400">Loading your accounts…</span>}{accountsError && <span role="alert" className="mt-1 block text-[10px] text-rose-200">Could not load your accounts.</span>}{!accountsLoading && !accountsError && accounts.length === 0 && <span className="mt-1 block text-[10px] text-amber-200">You need an active account to send a transfer.</span>}</label>
           {selectedAccount && <div className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.04] p-3"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#10182b] text-slate-100"><Wallet size={16}/></span><div><p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Available balance</p><p className="mt-0.5 text-sm font-semibold text-slate-100">BDT {selectedAccount.balance}</p></div></div>}
@@ -124,8 +142,12 @@ export function CustomerTransferPage() {
           <label className="block"><span className="mb-1.5 block text-xs font-medium text-slate-400">Six-digit Transaction PIN</span><input type="password" inputMode="numeric" autoComplete="current-password" maxLength={6} pattern="[0-9]{6}" placeholder="••••••" value={transactionPin} onChange={(event) => editField(() => setTransactionPin(event.target.value))} className={inputClass + " font-mono tracking-[0.3em]"} />{transactionPin.length > 0 && !/^\d{6}$/.test(transactionPin) && <span className="mt-1 block text-[10px] text-rose-200">Enter exactly six digits.</span>}</label>
           <div className="rounded-xl border border-blue-400/20 bg-blue-400/10 p-3.5"><div className="flex items-start gap-2.5"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-blue-200"/><p className="text-xs leading-5 text-blue-100">The server checks both accounts and the latest balance. Repeating the same confirmed request is protected from duplicate transfers.</p></div></div>
           {feedback && <p role={feedbackError ? "alert" : "status"} className={`rounded-xl px-3.5 py-2.5 text-xs ${feedbackError ? "bg-rose-400/10 text-rose-200" : "bg-emerald-400/10 text-emerald-200"}`}>{feedback}</p>}
-          {confirming ? <div className="rounded-xl border border-amber-400/20 bg-amber-400/10 p-4"><p className="text-xs font-semibold text-slate-100">Review your transfer</p><p className="mt-2 text-xs text-slate-400">BDT {amount} from account ending {selectedAccount?.accountNumber.slice(-4)} to {transferType === "OWN_ACCOUNT" ? `your account ending ${selectedDestination?.accountNumber.slice(-4) ?? "----"}` : normalizedRecipient}</p>{description.trim() && <p className="mt-1 text-xs text-slate-400">Note: {description.trim()}</p>}<div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={() => void submitTransfer()} disabled={createState.isLoading} className="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-60">{createState.isLoading ? "Sending…" : "Confirm transfer"}</button><button type="button" onClick={() => setConfirming(false)} disabled={createState.isLoading} className="rounded-xl border border-white/[0.08] bg-[#10182b] px-4 py-2.5 text-xs font-semibold text-slate-400">Edit</button></div></div> : <button type="button" disabled={!selectedAccount || !amountValid || !recipientValid || exceedsBalance || !/^\d{6}$/.test(transactionPin) || pinStatusLoading || pinStatusError || !pinStatus?.data.configured} onClick={() => { setFeedback(""); setConfirming(true); }} className="w-full rounded-xl bg-blue-600 px-4 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40">Review transfer</button>}
+          {confirming ? <div className="rounded-xl border border-amber-400/20 bg-amber-400/10 p-4"><p className="text-xs font-semibold text-slate-100">Review your transfer</p><p className="mt-2 text-xs text-slate-400">BDT {amount} from account ending {selectedAccount?.accountNumber.slice(-4)} to {transferType === "OWN_ACCOUNT" ? `your account ending ${selectedDestination?.accountNumber.slice(-4) ?? "----"}` : normalizedRecipient}</p>{description.trim() && <p className="mt-1 text-xs text-slate-400">Note: {description.trim()}</p>}<div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={() => void submitTransfer()} disabled={createState.isLoading || pinCooldownSeconds > 0} className="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-60">{createState.isLoading ? "Sending…" : pinCooldownSeconds > 0 ? "PIN temporarily locked" : "Confirm transfer"}</button><button type="button" onClick={() => setConfirming(false)} disabled={createState.isLoading} className="rounded-xl border border-white/[0.08] bg-[#10182b] px-4 py-2.5 text-xs font-semibold text-slate-400">Edit</button></div></div> : <button type="button" disabled={pinCooldownSeconds > 0 || !selectedAccount || !amountValid || !recipientValid || exceedsBalance || !/^\d{6}$/.test(transactionPin) || pinStatusLoading || pinStatusError || !pinStatus?.data.configured} onClick={() => { setFeedback(""); setConfirming(true); }} className="w-full rounded-xl bg-blue-600 px-4 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40">Review transfer</button>}
         </div>
+        {/* <div className="rounded-xl border border-blue-400/20 bg-blue-400/10 p-3.5"><div className="flex items-start gap-2.5"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-blue-200"/><p className="text-xs leading-5 text-blue-100">The server checks both accounts and the latest balance. Repeating the same confirmed request is protected from duplicate transfers.</p></div></div>
+          {feedback && <p role={feedbackError ? "alert" : "status"} className={`rounded-xl px-3.5 py-2.5 text-xs ${feedbackError ? "bg-rose-400/10 text-rose-200" : "bg-emerald-400/10 text-emerald-200"}`}>{feedback}</p>}
+          {confirming ? <div className="rounded-xl border border-amber-400/20 bg-amber-400/10 p-4"><p className="text-xs font-semibold text-slate-100">Review your transfer</p><p className="mt-2 text-xs text-slate-400">BDT {amount} from account ending {selectedAccount?.accountNumber.slice(-4)} to {transferType === "OWN_ACCOUNT" ? `your account ending ${selectedDestination?.accountNumber.slice(-4) ?? "----"}` : normalizedRecipient}</p>{description.trim() && <p className="mt-1 text-xs text-slate-400">Note: {description.trim()}</p>}<div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={() => void submitTransfer()} disabled={createState.isLoading || pinCooldownSeconds > 0} className="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-60">{createState.isLoading ? "Sending…" : pinCooldownSeconds > 0 ? "PIN temporarily locked" : "Confirm transfer"}</button><button type="button" onClick={() => setConfirming(false)} disabled={createState.isLoading} className="rounded-xl border border-white/[0.08] bg-[#10182b] px-4 py-2.5 text-xs font-semibold text-slate-400">Edit</button></div></div> : <button type="button" disabled={pinCooldownSeconds > 0 || !selectedAccount || !amountValid || !recipientValid || exceedsBalance || !/^\d{6}$/.test(transactionPin) || pinStatusLoading || pinStatusError || !pinStatus?.data.configured} onClick={() => { setFeedback(""); setConfirming(true); }} className="w-full rounded-xl bg-blue-600 px-4 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40">Review transfer</button>}
+        </div>  */}
       </section>
       <TransferHistory/>
     </div>
