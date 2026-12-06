@@ -14,6 +14,13 @@ function errorResponse(status: number, message: string) {
   return NextResponse.json({ status: "error", message }, { status });
 }
 
+function pinRateLimitResponse(retryAfterSeconds: number) {
+  return NextResponse.json(
+    { status: "error", message: "Transaction PIN verification is temporarily locked. Please try again later." },
+    { status: 429, headers: { "Retry-After": String(retryAfterSeconds), "Cache-Control": "private, no-store" } },
+  );
+}
+
 function operationErrorResponse(error: TransferOperationError) {
   switch (error.code) {
     case "SOURCE_ACCOUNT_UNAVAILABLE":
@@ -47,10 +54,7 @@ export async function POST(request: NextRequest) {
     await connectToDatabase();
     const lock = await getCustomerTransactionPinLock(authorization.user._id);
     if (lock.locked) {
-      return NextResponse.json(
-        { status: "error", message: "Transaction PIN verification is temporarily locked. Please try again later." },
-        { status: 429, headers: { "Retry-After": String(lock.retryAfterSeconds), "Cache-Control": "private, no-store" } },
-      );
+      return pinRateLimitResponse(lock.retryAfterSeconds);
     }
   } catch {
     return errorResponse(500, "Could not verify transaction security.");
@@ -91,13 +95,11 @@ export async function POST(request: NextRequest) {
     }
     if (pinResult === "RATE_LIMITED") {
       const lock = await getCustomerTransactionPinLock(authorization.user._id);
-      const retryAfterSeconds = Math.max(lock.retryAfterSeconds, 1);
-      return NextResponse.json(
-        { status: "error", message: "Transaction PIN verification is temporarily locked. Please try again later." },
-        { status: 429, headers: { "Retry-After": String(retryAfterSeconds), "Cache-Control": "private, no-store" } },
-      );
+      return pinRateLimitResponse(Math.max(lock.retryAfterSeconds, 1));
     }
     if (pinResult === "INVALID") {
+      const lock = await getCustomerTransactionPinLock(authorization.user._id);
+      if (lock.locked) return pinRateLimitResponse(lock.retryAfterSeconds);
       return errorResponse(400, "Transaction PIN is incorrect or temporarily unavailable. Please try again later.");
     }
     const result = await executeTransfer(authorization.user._id, transferInput);

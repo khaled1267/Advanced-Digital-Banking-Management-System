@@ -6,6 +6,9 @@ type DemoSeedEnvironment = {
   MONGODB_DATABASE?: string;
   DEMO_SEED_CONFIRMATION?: string;
   MONGODB_DEMO_URI?: string;
+  DEMO_ADMIN_PASSWORD?: string;
+  DEMO_STAFF_PASSWORD?: string;
+  DEMO_CUSTOMER_PASSWORD?: string;
 };
 
 export function assertSafeDemoSeedEnvironment(env: DemoSeedEnvironment) {
@@ -23,5 +26,13 @@ export function assertSafeDemoSeedEnvironment(env: DemoSeedEnvironment) {
 
   if (!env.MONGODB_DEMO_URI) {
     throw new Error("Set MONGODB_DEMO_URI to the MongoDB deployment reserved for demo data.");
+  }
+
+  const passwords = [env.DEMO_ADMIN_PASSWORD, env.DEMO_STAFF_PASSWORD, env.DEMO_CUSTOMER_PASSWORD];
+  if (passwords.some((password) => !password || password.length < 12 || password.length > 128)) {
+    throw new Error("Set a separate 12-128 character password for each demo role before seeding.");
+  }
+  if (new Set(passwords).size !== passwords.length) {
+    throw new Error("Use a different password for each demo role.");
   }
 }

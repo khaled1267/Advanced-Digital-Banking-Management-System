@@ -191,6 +191,7 @@ Copy **.env.example** to **.env.local** for local development. The application r
 | **MONGODB_DATABASE** | Required by application | Database name selected by the application. |
 | **JWT_SECRET** | Required by authentication | Private signing and HMAC secret; at least 32 characters. |
 | **MONGODB_DEMO_URI** | Demo seed only | Dedicated MongoDB URI used only by the explicit demo seed script. It does not replace **MONGODB_URI** for normal application requests. |
+| **DEMO_ADMIN_PASSWORD**, **DEMO_STAFF_PASSWORD**, **DEMO_CUSTOMER_PASSWORD** | Demo seed only | Separate private passwords (12-128 characters) for the three fictional demo users. Never commit or share these values publicly. |
 | **DEMO_SEED_CONFIRMATION** | Demo seed only | Explicit confirmation required by the seed script. |
 | **MONGODB_TEST_DATABASE** | Database tests only | Dedicated, disposable test database name. |
 | **RUN_DB_INTEGRATION_TESTS** | Optional; default false | Set to true only when the test URI and selected database are isolated from demo and production data. |
@@ -210,6 +211,9 @@ JWT_SECRET=<random-secret-at-least-32-characters>
 
 # Optional seed-only connection. Restrict its database user to the demo database.
 MONGODB_DEMO_URI=mongodb+srv://<demo-user>:<encoded-password>@<cluster-host>/
+DEMO_ADMIN_PASSWORD=<private-admin-demo-password>
+DEMO_STAFF_PASSWORD=<private-staff-demo-password>
+DEMO_CUSTOMER_PASSWORD=<private-customer-demo-password>
 DEMO_SEED_CONFIRMATION=<explicit-seed-confirmation>
 
 # Integration tests must target a separate disposable test database.
@@ -301,7 +305,7 @@ The suite was run using a temporary, process-only Node.js compatibility preload 
 
 All 22 skipped tests are database integration tests. **RUN_DB_INTEGRATION_TESTS=false** was kept during the run, and no demo or production database was accessed. Automated tests cover selected validation, authorization, security helpers, and operation logic; they do not prove all database-backed workflows.
 
-The most recent recorded production build completed successfully and generated 63 static pages. That build was run before the latest test-only changes; no new build is claimed after those changes.
+The latest production build completed successfully in this audit and generated 63 static pages.
 
 To run the checks locally:
 
@@ -320,7 +324,7 @@ No demo accounts have been verified as provisioned for this submission, so this 
 
 The application has Admin, Staff, and Customer roles. If an evaluator needs signed-in access, the project maintainer must first provision and verify fictional accounts in an isolated demo database, then share access through the course's approved channel. These are application accounts, not MongoDB database users.
 
-An optional demo seed script exists. It is guarded to use the dedicated **banking_management_demo** database, requires **MONGODB_DEMO_URI** and explicit confirmation, and is disabled in production. This README does not claim that the accounts exist, and the script must never be run against production data.
+An optional demo seed script exists. It is guarded to use the dedicated **banking_management_demo** database, requires **MONGODB_DEMO_URI**, three different private role passwords, and explicit confirmation, and is disabled in production. This README does not claim that the accounts exist, and the script must never be run against production data.
 
 ## Deployment
 

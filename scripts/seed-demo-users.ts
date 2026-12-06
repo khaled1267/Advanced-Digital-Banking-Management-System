@@ -8,19 +8,16 @@ const demoUsers = [
   {
     name: "Northstar Demo Admin",
     email: "admin.demo@northstar.test",
-    password: "Demo-Admin-2026-Northstar!",
     role: "ADMIN",
   },
   {
     name: "Northstar Demo Staff",
     email: "staff.demo@northstar.test",
-    password: "Demo-Staff-2026-Northstar!",
     role: "STAFF",
   },
   {
     name: "Northstar Demo Customer",
     email: "customer.demo@northstar.test",
-    password: "Demo-Customer-2026-Northstar!",
     role: "CUSTOMER",
   },
 ] as const;
@@ -28,6 +25,12 @@ const demoUsers = [
 async function seedDemoUsers() {
   loadEnvConfig(process.cwd());
   assertSafeDemoSeedEnvironment(process.env);
+  const passwords = [
+    process.env.DEMO_ADMIN_PASSWORD!,
+    process.env.DEMO_STAFF_PASSWORD!,
+    process.env.DEMO_CUSTOMER_PASSWORD!,
+  ];
+  const usersToSeed = demoUsers.map((user, index) => ({ ...user, password: passwords[index] }));
 
   try {
     await mongoose.connect(process.env.MONGODB_DEMO_URI!, {
@@ -35,12 +38,12 @@ async function seedDemoUsers() {
       serverSelectionTimeoutMS: 5000,
     });
 
-    const emails = demoUsers.map(({ email }) => email);
+    const emails = usersToSeed.map(({ email }) => email);
     const existingUsers = await User.find({ email: { $in: emails } }).select("+passwordHash");
     const existingByEmail = new Map(existingUsers.map((user) => [user.email, user]));
 
     // Validate every collision before creating anything, and never change existing records.
-    for (const demoUser of demoUsers) {
+    for (const demoUser of usersToSeed) {
       const existing = existingByEmail.get(demoUser.email);
       if (!existing) continue;
 
@@ -53,7 +56,7 @@ async function seedDemoUsers() {
       }
     }
 
-    const missingUsers = demoUsers.filter(({ email }) => !existingByEmail.has(email));
+    const missingUsers = usersToSeed.filter(({ email }) => !existingByEmail.has(email));
     const documents = await Promise.all(
       missingUsers.map(async ({ password, ...user }) => ({
         ...user,
@@ -67,7 +70,7 @@ async function seedDemoUsers() {
       await User.insertMany(documents, { ordered: true });
     }
 
-    console.log(`Demo accounts are ready in the ${DEMO_DATABASE} database (${demoUsers.length} accounts).`);
+    console.log(`Demo accounts are ready in the ${DEMO_DATABASE} database (${usersToSeed.length} accounts).`);
   } finally {
     await mongoose.disconnect();
   }

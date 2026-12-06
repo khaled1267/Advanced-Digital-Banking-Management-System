@@ -218,9 +218,12 @@ test("PIN verification, transfer limits, minimum balance and withdrawal approval
     assert.equal((await BankAccount.findById(source.id).lean())?.balance.toString(), "900.00");
     assert.equal((await Withdrawal.findById(withdrawal.id).lean())?.status, "PENDING");
 
-    for (let index = 0; index < TRANSACTION_PIN_MAX_FAILED_ATTEMPTS; index += 1) {
+    for (let index = 0; index < TRANSACTION_PIN_MAX_FAILED_ATTEMPTS - 1; index += 1) {
       assert.equal(await verifyCustomerTransactionPin(customer._id, "999999"), "INVALID");
     }
+    const fifthFailure = await attemptTransfer("1.00", "999999");
+    assert.equal(fifthFailure.status, 429);
+    assert.ok(Number(fifthFailure.headers.get("Retry-After")) > 0);
     const balancesBeforeLockoutRetry = await BankAccount.find({ _id: { $in: [source._id, destination._id] } }).sort({ _id: 1 }).lean();
     const completedBeforeLockoutRetry = await Transaction.countDocuments({ transactionType: "TRANSFER", status: "COMPLETED", fromAccount: source._id });
     const lockedTransfer = await attemptTransfer("1.00", "001234");

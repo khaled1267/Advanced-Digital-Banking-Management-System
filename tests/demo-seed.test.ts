@@ -7,6 +7,9 @@ const safeEnvironment = {
   MONGODB_DATABASE: DEMO_DATABASE,
   DEMO_SEED_CONFIRMATION,
   MONGODB_DEMO_URI: "mongodb://demo.invalid",
+  DEMO_ADMIN_PASSWORD: "admin-demo-password",
+  DEMO_STAFF_PASSWORD: "staff-demo-password",
+  DEMO_CUSTOMER_PASSWORD: "customer-demo-password",
 };
 
 test("demo seed requires the explicit demo database, URI, and confirmation", () => {
@@ -14,6 +17,12 @@ test("demo seed requires the explicit demo database, URI, and confirmation", () 
   assert.throws(() => assertSafeDemoSeedEnvironment({ ...safeEnvironment, MONGODB_DATABASE: "banking_management" }));
   assert.throws(() => assertSafeDemoSeedEnvironment({ ...safeEnvironment, MONGODB_DEMO_URI: undefined }));
   assert.throws(() => assertSafeDemoSeedEnvironment({ ...safeEnvironment, DEMO_SEED_CONFIRMATION: undefined }));
+  assert.throws(() => assertSafeDemoSeedEnvironment({ ...safeEnvironment, DEMO_ADMIN_PASSWORD: undefined }));
+  assert.throws(() => assertSafeDemoSeedEnvironment({ ...safeEnvironment, DEMO_STAFF_PASSWORD: "short" }));
+  assert.throws(() => assertSafeDemoSeedEnvironment({
+    ...safeEnvironment,
+    DEMO_CUSTOMER_PASSWORD: safeEnvironment.DEMO_ADMIN_PASSWORD,
+  }));
 });
 
 test("demo seed refuses production mode", () => {
