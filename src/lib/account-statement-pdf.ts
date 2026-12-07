@@ -94,12 +94,12 @@ function drawContinuationHeader(doc: PdfDocument, data: AccountStatementPdfData)
     .font("Helvetica-Bold")
     .fontSize(12)
     .fillColor(COLORS.navy)
-    .text(data.bankName, PAGE_MARGIN, PAGE_MARGIN, { lineBreak: false });
+    .text("NexaLedger Banking Simulator", PAGE_MARGIN, PAGE_MARGIN, { lineBreak: false });
   doc
     .font("Helvetica")
     .fontSize(8)
     .fillColor(COLORS.muted)
-    .text(`Account statement · ${data.accountNumber} · continued`, PAGE_MARGIN, PAGE_MARGIN + 19, {
+    .text(`Sample account statement · ${data.accountNumber} · continued`, PAGE_MARGIN, PAGE_MARGIN + 19, {
       lineBreak: false,
     });
   return drawTableHeader(doc, PAGE_MARGIN + 38);
@@ -156,7 +156,7 @@ function addPageFooter(doc: PdfDocument, pageNumber: number, totalPages: number)
     .font("Helvetica")
     .fontSize(7)
     .fillColor(COLORS.muted)
-    .text("Northstar Bank · Confidential account information", PAGE_MARGIN, footerY, {
+    .text("NexaLedger Banking Simulator · Educational sample statement", PAGE_MARGIN, footerY, {
       lineBreak: false,
     })
     .text(`Page ${pageNumber} of ${totalPages}`, PAGE_MARGIN, footerY, {
@@ -173,12 +173,12 @@ function drawFirstPageHeading(doc: PdfDocument, data: AccountStatementPdfData) {
     .font("Helvetica-Bold")
     .fontSize(21)
     .fillColor(COLORS.navy)
-    .text(data.bankName, PAGE_MARGIN, PAGE_MARGIN + 20, { lineBreak: false });
+    .text("NexaLedger Banking Simulator", PAGE_MARGIN, PAGE_MARGIN + 20, { lineBreak: false });
   doc
     .font("Helvetica-Bold")
     .fontSize(13)
     .fillColor(COLORS.green)
-    .text("ACCOUNT STATEMENT", PAGE_MARGIN, PAGE_MARGIN + 50, { lineBreak: false });
+    .text("SAMPLE ACCOUNT STATEMENT", PAGE_MARGIN, PAGE_MARGIN + 50, { lineBreak: false });
   doc
     .font("Helvetica")
     .fontSize(8)
@@ -259,8 +259,8 @@ export async function createAccountStatementPdf(data: AccountStatementPdfData) {
       margins: { top: PAGE_MARGIN, right: PAGE_MARGIN, bottom: PAGE_MARGIN, left: PAGE_MARGIN },
       bufferPages: true,
       info: {
-        Title: "Account Statement",
-        Author: data.bankName,
+        Title: "NexaLedger Banking Simulator Sample Account Statement",
+        Author: "NexaLedger Banking Simulator",
         Subject: `Account statement for ${data.accountNumber}`,
       },
     });

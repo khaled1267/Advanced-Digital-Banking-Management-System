@@ -80,7 +80,7 @@ export function CustomerVerificationManager() {
   }
 
   return <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 lg:px-10 lg:py-9">
-    <div className="mb-6"><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-300">Customer operations</p><h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100 sm:text-3xl">Customer verification</h1><p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-400">Review the customer details stored in Northstar. No identity documents or additional personal information are collected here.</p></div>
+    <div className="mb-6"><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-300">Demo customer operations</p><h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100 sm:text-3xl">Customer verification</h1><p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-400">Review fictional customer details stored in the NexaLedger Banking Simulator. No identity documents or additional personal information are collected here.</p></div>
 
     {(feedback || error) && <div role={error ? "alert" : "status"} className={`mb-4 rounded-xl border px-4 py-3 text-sm ${error ? "border-rose-300/15 bg-rose-300/[0.05] text-rose-200" : "border-emerald-300/15 bg-emerald-300/[0.05] text-emerald-200"}`}>{error || feedback}</div>}
 

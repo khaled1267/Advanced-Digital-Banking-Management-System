@@ -125,7 +125,7 @@ export function AdminUsersManager() {
         <div>
           <p className="text-xs font-medium text-slate-400">Administration</p>
           <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-100">User management</h1>
-          <p className="mt-1 text-sm text-slate-400">Manage staff and customer access across Northstar Bank.</p>
+          <p className="mt-1 text-sm text-slate-400">Manage sample staff and customer access in the NexaLedger Banking Simulator.</p>
         </div>
         <button type="button" onClick={startCreate} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-500">
           <UserPlus size={16} /> Create user

@@ -2,14 +2,20 @@ import type { Metadata } from "next";
 import LandingPage from "@/components/LandingPage";
 
 export const metadata: Metadata = {
-  title: "Northstar Bank | Smarter Banking for Business",
+  title: "NexaLedger Banking Simulator | Educational Demo",
   description:
-    "Manage accounts, payments, transfers and financial activities through one secure, convenient banking platform.",
+    "An educational software project demonstrating simulated banking workflows. Not a real bank or financial service.",
   openGraph: {
-    title: "Northstar Bank | Smarter Banking for Business",
+    title: "NexaLedger Banking Simulator | Educational Demo",
     description:
-      "A clearer way to manage accounts, banking activities and statements.",
+      "An educational software project demonstrating simulated banking workflows. Not a real bank or financial service.",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "NexaLedger Banking Simulator | Educational Demo",
+    description:
+      "An educational software project demonstrating simulated banking workflows. Not a real bank or financial service.",
   },
 };
 

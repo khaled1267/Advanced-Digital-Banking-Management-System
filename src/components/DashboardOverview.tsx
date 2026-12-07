@@ -158,7 +158,7 @@ function RequestStatusPanel({ title, detail, pending, approved, rejected, href, 
 function PageIntro({ role, name }: { role: DashboardRole; name?: string }) {
   const title = role === "customer" ? `Welcome${name ? `, ${name.split(" ")[0]}` : " back"}` : role === "staff" ? "Branch workspace" : "Bank overview";
   const detail = role === "customer" ? "A clear picture of your accounts and daily banking." : role === "staff" ? "Customer accounts and review queues available to your role." : "Banking activity and operational queues at a glance.";
-  return <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-300">{role === "customer" ? "Personal banking" : role === "staff" ? "Branch operations" : "Administration"}</p><h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100 sm:text-3xl">{title}</h1><p className="mt-1.5 text-sm text-slate-400">{detail}</p></div><span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/15 bg-emerald-300/[0.06] px-3 py-2 text-[10px] font-medium text-emerald-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300"/>Secure live workspace</span></div>;
+  return <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-300">{role === "customer" ? "Personal banking" : role === "staff" ? "Branch operations" : "Administration"}</p><h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100 sm:text-3xl">{title}</h1><p className="mt-1.5 text-sm text-slate-400">{detail}</p></div><span className="inline-flex items-center gap-2 rounded-full border border-blue-300/15 bg-blue-300/[0.06] px-3 py-2 text-[10px] font-medium text-blue-200"><span className="h-1.5 w-1.5 rounded-full bg-blue-300"/>Simulation workspace</span></div>;
 }
 
 export function DashboardOverview({ role }: { role: DashboardRole }) {
@@ -260,6 +260,6 @@ export function DashboardOverview({ role }: { role: DashboardRole }) {
       </div>
     </div>
     <DashboardAnalytics role={role}/>
-    <footer className="mt-8 flex flex-wrap justify-between gap-2 border-t border-white/[0.07] pt-4 text-[10px] text-slate-500"><span>Northstar Bank · Secure banking workspace</span><span>Figures come from data available to your role.</span></footer>
+    <footer className="mt-8 flex flex-wrap justify-between gap-2 border-t border-white/[0.07] pt-4 text-[10px] text-slate-500"><span>NexaLedger Banking Simulator · Educational demo</span><span>These figures belong to this software simulation, not a real bank.</span></footer>
   </div>;
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useDispatch } from "react-redux";
-import { ArrowRight, Eye, EyeOff, Landmark, ShieldCheck } from "lucide-react";
+import { ArrowRight, BookOpen, Eye, EyeOff, Landmark } from "lucide-react";
 import {
   registrationFormSchema,
   userLoginSchema,
@@ -131,51 +131,55 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       <section className="relative hidden min-h-screen overflow-hidden bg-blue-600 px-12 py-10 text-white lg:flex lg:flex-col lg:justify-between xl:px-20">
         <div className="absolute -right-32 top-28 h-96 w-96 rounded-full border border-white/10" />
         <div className="absolute -right-16 top-44 h-64 w-64 rounded-full border border-white/10" />
-        <Link href="/" className="relative inline-flex w-fit items-center gap-3" aria-label="Northstar Bank home">
+        <Link href="/" className="relative inline-flex w-fit items-center gap-3" aria-label="NexaLedger Banking Simulator home">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
             <Landmark size={21} />
           </span>
-          <span className="text-lg font-bold tracking-tight">northstar<span className="text-cyan-300">.</span></span>
+          <span className="text-lg font-bold tracking-tight">NexaLedger<span className="text-cyan-300">.</span></span>
         </Link>
 
         <div className="relative max-w-lg py-12">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-blue-100">
-            <ShieldCheck size={14} /> Banking made clear
+            <BookOpen size={14} /> Educational software demo
           </span>
           <h1 className="mt-7 text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">
-            {isRegister ? "A better way to manage your money." : "Welcome back to banking that puts you first."}
+            {isRegister ? "Explore simulated banking workflows." : "Welcome back to the NexaLedger demo."}
           </h1>
           <p className="mt-5 max-w-md text-sm leading-7 text-blue-100/75">
             {isRegister
-              ? "Create your secure account and bring your everyday banking into one calm, simple place."
-              : "Sign in to see your account experience and keep your finances moving with confidence."}
+              ? "Create a demo account with fictional information to explore this learning project."
+              : "Sign in to continue exploring this simulated banking software project."}
           </p>
           <div className="mt-10 max-w-sm rounded-2xl border border-white/10 bg-white/[0.07] p-5 backdrop-blur-sm">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/15 text-cyan-300"><ShieldCheck size={19} /></span>
-              <div><p className="text-sm font-semibold">Your security comes first</p><p className="mt-1 text-xs text-blue-100/65">Protected access for every session.</p></div>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/15 text-cyan-300"><BookOpen size={19} /></span>
+              <div><p className="text-sm font-semibold">Fictional test information only</p><p className="mt-1 text-xs text-blue-100/65">Never use real banking credentials or financial details.</p></div>
             </div>
           </div>
         </div>
 
-        <p className="relative text-xs text-blue-100/50">© 2026 Northstar Bank. Secure digital banking.</p>
+        <p className="relative text-xs text-blue-100/70">NexaLedger Banking Simulator · Educational software project · Not a real bank.</p>
       </section>
 
       <section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8">
         <div className="w-full max-w-[440px]">
           <Link href="/" className="mb-9 inline-flex items-center gap-2.5 text-slate-100 lg:hidden">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white"><Landmark size={19} /></span>
-            <span className="text-base font-bold tracking-tight">northstar<span className="text-cyan-300">.</span></span>
+            <span className="text-base font-bold tracking-tight">NexaLedger<span className="text-cyan-300">.</span></span>
           </Link>
+
+          <div className="mb-5 rounded-xl border border-amber-300/30 bg-amber-300/10 p-4 text-xs leading-5 text-amber-100" role="note" aria-label="Educational demo notice">
+            Demo environment only. This is not a real banking service. Use only fictional test information. Never use your real banking credentials or financial details.
+          </div>
 
           <div className="rounded-3xl border border-white/[0.08] bg-[#10182b] p-6 shadow-[0_12px_45px_rgba(15,23,42,0.06)] sm:p-9">
             <div className="mb-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200">Northstar digital banking</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200">NexaLedger Banking Simulator</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100">
                 {isRegister ? "Create your account" : "Welcome back"}
               </h2>
               <p className="mt-2 text-sm text-slate-400">
-                {isRegister ? "Start with your personal details below." : "Enter your details to sign in securely."}
+                {isRegister ? "Use fictional test information only." : "Enter your NexaLedger demo account details."}
               </p>
             </div>
 
@@ -227,13 +231,13 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             </form>
 
             <p className="mt-6 text-center text-sm text-slate-400">
-              {isRegister ? "Already have an account? " : "New to Northstar? "}
+              {isRegister ? "Already have a demo account? " : "New to the NexaLedger demo? "}
               <Link href={isRegister ? "/login" : "/register"} className="font-semibold text-[#087f5b] underline-offset-4 hover:underline">
                 {isRegister ? "Sign in" : "Create an account"}
               </Link>
             </p>
           </div>
-          <p className="mt-5 text-center text-xs leading-5 text-slate-400">Secure access is protected by your account credentials and session cookie.</p>
+          <p className="mt-5 text-center text-xs leading-5 text-slate-400">Use fictional information only. Do not enter real banking passwords, card details, PINs, or personal financial information.</p>
         </div>
       </section>
     </main>

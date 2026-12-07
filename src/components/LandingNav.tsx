@@ -75,9 +75,9 @@ export default function LandingNav() {
   return (
     <header className="landing-nav-wrap">
       <nav className="landing-nav" aria-label="Main navigation">
-        <Link className="landing-brand" href="/" aria-label="Northstar Bank home" onClick={() => setOpen(false)}>
+        <Link className="landing-brand" href="/" aria-label="NexaLedger Banking Simulator home" onClick={() => setOpen(false)}>
           <span className="landing-brand-mark"><Landmark size={19} strokeWidth={2.2} /></span>
-          <span>northstar<span className="landing-brand-dot">.</span></span>
+          <span>NexaLedger<span className="landing-brand-dot">.</span></span>
         </Link>
 
         <div className="landing-desktop-links">

@@ -48,7 +48,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       limit: Number.MAX_SAFE_INTEGER,
     });
     const pdf = await createAccountStatementPdf({
-      bankName: "Northstar Bank",
+      bankName: "NexaLedger Banking Simulator",
       customerName: customer.name,
       customerEmail: customer.email,
       accountNumber: account.accountNumber,

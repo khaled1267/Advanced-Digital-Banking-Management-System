@@ -245,9 +245,9 @@ export function DashboardShell({ role, children }: { role: DashboardRole; childr
         className={`dashboard-sidebar dashboard-sidebar-drawer fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col border-r border-white/[0.07] bg-[#080916] px-4 py-5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${desktopSidebarOpen ? "is-desktop-expanded" : "is-desktop-collapsed"} ${mobileNavOpen ? "is-mobile-open translate-x-0" : "is-mobile-closed -translate-x-full"}`}
       >
         <div className="dashboard-sidebar-top flex items-center justify-between px-1">
-          <Link href={content.nav[0].href!} className="dashboard-sidebar-brand flex min-w-0 items-center gap-3" aria-label="Northstar">
+          <Link href={content.nav[0].href!} className="dashboard-sidebar-brand flex min-w-0 items-center gap-3" aria-label="NexaLedger Banking Simulator">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-400 to-blue-700 text-white shadow-lg shadow-blue-950/40"><Building2 size={21} strokeWidth={2.1} /></span>
-            <span className="dashboard-brand-name text-[17px] font-bold tracking-tight text-white">northstar<span className="text-cyan-300">.</span></span>
+            <span className="dashboard-brand-name text-[17px] font-bold tracking-tight text-white">NexaLedger<span className="text-cyan-300">.</span></span>
           </Link>
           <button type="button" className="dashboard-interactive dashboard-sidebar-collapse hidden rounded-lg p-2 text-slate-400 transition hover:bg-white/5 hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 lg:inline-flex" aria-label={desktopSidebarOpen ? "Collapse sidebar" : "Expand sidebar"} aria-expanded={desktopSidebarOpen} aria-controls="dashboard-sidebar" title={desktopSidebarOpen ? "Collapse sidebar" : "Expand sidebar"} onClick={() => setDesktopSidebarOpen((open) => !open)}>
             {desktopSidebarOpen ? <PanelLeftClose size={19} /> : <PanelLeftOpen size={19} />}
@@ -307,14 +307,19 @@ export function DashboardShell({ role, children }: { role: DashboardRole; childr
         <header className="dashboard-header sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-white/[0.07] bg-[#050610]/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button ref={mobileMenuButtonRef} type="button" className="dashboard-interactive rounded-lg p-2 text-slate-300 transition hover:bg-white/[0.06] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 lg:hidden" aria-label="Open navigation menu" aria-expanded={mobileNavOpen} aria-controls="dashboard-sidebar" onClick={() => setMobileNavOpen(true)}><Menu size={20} /></button>
-            <div><p className="text-[18px] text-slate-600 font-bold">Northstar Bank <span className="px-1 text-slate-700 font-bold">/</span> {content.workspace}</p><p className="mt-0.5 text-[15px] font-semibold text-slate-200">{pageTitle}</p></div>
+            <div><p className="text-[18px] text-slate-600 font-bold">NexaLedger Banking Simulator <span className="px-1 text-slate-700 font-bold">/</span> {content.workspace}</p><p className="mt-0.5 text-[15px] font-semibold text-slate-200">{pageTitle}</p></div>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
-            <span className="hidden items-center gap-1.5 rounded-full border border-emerald-300/15 bg-emerald-300/[0.06] px-2.5 py-1 text-[10px] font-medium text-emerald-200 sm:flex"><ShieldCheck size={12} /> Secure session</span>
+            <span className="hidden items-center gap-1.5 rounded-full border border-blue-300/15 bg-blue-300/[0.06] px-2.5 py-1 text-[10px] font-medium text-blue-200 sm:flex"><ShieldCheck size={12} /> Demo session</span>
             {role === "customer" && <NotificationBell />}
             <div className="sm:hidden text-xs"><UserAvatar name={displayName} imageUrl={sessionUser?.profileImageUrl} className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-400/15 text-[11px] font-semibold text-blue-200" /></div><div className="hidden items-center gap-2.5 sm:flex"><UserAvatar name={displayName} imageUrl={sessionUser?.profileImageUrl} className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-400/15 text-[11px] font-semibold text-blue-200" /><span className="max-w-36 truncate text-xs font-semibold text-slate-300">{displayName}</span></div>
           </div>
         </header>
+
+        <aside role="note" aria-label="Educational demo notice" className="border-b border-amber-200/20 bg-amber-300/[0.08] px-4 py-3 text-amber-50 sm:px-6 lg:px-8">
+          <p className="text-[11px] font-bold tracking-[0.12em] sm:text-xs">EDUCATIONAL DEMO ONLY</p>
+          <p className="mt-1 text-xs leading-5 text-amber-50/90">NexaLedger is an educational banking simulation, not a real bank or financial service. Never enter real banking credentials or financial information.</p>
+        </aside>
 
         <div className="dashboard-page-content dashboard-route-enter">{children ?? <DashboardOverview role={role} />}</div>
       </main>

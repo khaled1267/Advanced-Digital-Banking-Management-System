@@ -11,7 +11,7 @@ export default function BankingPreview() {
     <div className="banking-preview" aria-label="Illustrative business banking dashboard">
       <div className="preview-topbar">
         <div className="preview-window-dots"><i /><i /><i /></div>
-        <span>northstar business</span>
+        <span>NexaLedger simulator</span>
         <span className="preview-live"><i /> Sample preview</span>
       </div>
       <div className="preview-layout">

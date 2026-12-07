@@ -399,6 +399,18 @@ html[data-theme="light"] .dashboard-root textarea {
 }
 
 /* Public landing page styles stay scoped so authenticated dashboards keep their UI. */
+.landing-demo-notice {
+  position: relative;
+  z-index: 2;
+  border-block: 1px solid #efcf82;
+  background: #fff4d6;
+  color: #382b0d;
+}
+
+.landing-demo-notice .landing-container { padding-block: 17px; }
+.landing-demo-notice .landing-notice-title { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .08em; }
+.landing-demo-notice p { max-width: 1050px; margin: 6px 0 0; font-size: 13px; line-height: 1.65; }
+
 html:has(.landing-page) { scroll-behavior: smooth; }
 .landing-page {
   --land-ink: #101a35;
