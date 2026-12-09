@@ -125,7 +125,7 @@ export function CustomerTransferPage() {
   }
 
   return <div className="mx-auto max-w-[1280px] px-5 py-7 sm:px-8 lg:px-10 lg:py-9">
-    <div className="mb-6"><p className="text-xs font-medium text-slate-400">Personal banking</p><h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-100">Transfer money</h1><p className="mt-1 text-sm text-slate-400">Send BDT to another customer or between your own accounts.</p></div>
+    <div className="mb-6"><p className="text-xs font-medium text-slate-400">Customer demo workspace</p><h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-100">Simulate a transfer</h1><p className="mt-1 text-sm text-slate-400">Explore a sample BDT transfer between customer accounts or your own demo accounts.</p></div>
     <div className="grid items-start gap-5 xl:grid-cols-[0.9fr_1.1fr]">
       <section className="rounded-2xl border border-white/[0.08] bg-[#10182b] p-5 shadow-[0_2px_8px_rgba(15,23,42,0.025)] sm:p-6">
         <div className="flex items-start gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-400/10 text-slate-100"><ArrowLeftRight size={19}/></span><div><h2 className="text-sm font-semibold text-slate-100">New bank transfer</h2><p className="mt-1 text-xs text-slate-400">The transfer completes immediately after confirmation.</p></div></div>

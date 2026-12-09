@@ -96,7 +96,7 @@ const roleContent: Record<DashboardRole, { workspace: string; title: string; nav
     ],
   },
   staff: {
-    workspace: "Branch staff",
+    workspace: "Staff demo workspace",
     title: "Staff dashboard",
     nav: [
       { label: "Overview", icon: LayoutDashboard, href: "/staff/dashboard" },
@@ -112,7 +112,7 @@ const roleContent: Record<DashboardRole, { workspace: string; title: string; nav
     ],
   },
   customer: {
-    workspace: "Personal banking",
+    workspace: "Customer demo workspace",
     title: "Your dashboard",
     nav: [
       { label: "Overview", icon: LayoutDashboard, href: "/dashboard" },
@@ -157,7 +157,7 @@ export function DashboardShell({ role, children }: { role: DashboardRole; childr
     : pathname === "/staff/customers/verification" || pathname === "/admin/customers/verification"
       ? "Customer verification"
     : pathname === "/admin/accounts"
-      ? "Bank accounts"
+      ? "Demo accounts"
       : pathname === "/statements"
         ? "Account statements"
         : pathname.startsWith("/accounts/")

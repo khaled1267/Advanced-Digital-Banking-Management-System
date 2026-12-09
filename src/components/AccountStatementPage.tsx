@@ -290,9 +290,9 @@ export function AccountStatementPage({ role }: { role: DashboardRole }) {
     <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 lg:px-10 lg:py-9">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-slate-400">{role === "customer" ? "Personal banking" : "Banking operations"}</p>
+          <p className="text-xs font-medium text-slate-400">{role === "customer" ? "Customer demo workspace" : "Demo operations"}</p>
           <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-100">Account statements</h1>
-          <p className="mt-1 text-sm text-slate-400">Review completed account activity and download an official statement.</p>
+          <p className="mt-1 text-sm text-slate-400">Review simulated account activity and download an educational sample statement.</p>
         </div>
         {selectedAccount && <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[10px] font-medium text-emerald-200">{accountTypeLabel(selectedAccount.accountType)} · {selectedAccount.currency}</span>}
       </div>

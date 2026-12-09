@@ -8,7 +8,7 @@ const transactions = [
 
 export default function BankingPreview() {
   return (
-    <div className="banking-preview" aria-label="Illustrative business banking dashboard">
+    <div className="banking-preview" aria-label="Illustrative banking simulator dashboard preview">
       <div className="preview-topbar">
         <div className="preview-window-dots"><i /><i /><i /></div>
         <span>NexaLedger simulator</span>
@@ -27,7 +27,7 @@ export default function BankingPreview() {
 
         <div className="preview-main">
           <div className="preview-heading">
-            <div><span className="preview-eyebrow">MONDAY, MARCH 23, 2026</span><h3>Good morning, there <span>✦</span></h3><p>Here’s your business at a glance.</p></div>
+            <div><span className="preview-eyebrow">ILLUSTRATIVE SAMPLE DATA</span><h3>Good morning, there <span>✦</span></h3><p>Here’s your sample account activity at a glance.</p></div>
             <span className="preview-date">Last 30 days⌄</span>
           </div>
 

@@ -98,7 +98,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       const redirectPath = getLoginRedirectPath(loginResponse.data.user.role);
 
       if (!redirectPath) {
-        setApiError("Your account role could not be verified. Please contact support.");
+        setApiError("Your account role could not be verified. Please try again later.");
         return;
       }
 
@@ -176,12 +176,20 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             <div className="mb-7">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200">NexaLedger Banking Simulator</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100">
-                {isRegister ? "Create your account" : "Welcome back"}
+                {isRegister ? "Create a demo account" : "Welcome back"}
               </h2>
               <p className="mt-2 text-sm text-slate-400">
                 {isRegister ? "Use fictional test information only." : "Enter your NexaLedger demo account details."}
               </p>
             </div>
+
+            {isRegister && (
+              <aside className="mb-5 rounded-xl border border-blue-300/15 bg-blue-300/[0.06] p-3.5 text-xs leading-5 text-slate-300" aria-label="Demo account information">
+                <p className="font-semibold text-slate-100">What this demo stores</p>
+                <p className="mt-1">The simulator stores the display name and email you enter, plus an Argon2id hash of your password. Demo workflow activity and optional profile photos may also be associated with your account.</p>
+                <p className="mt-1">No real bank, payment network, or email verification is connected. There is no self-service or published account-deletion request process, so use fictional information only.</p>
+              </aside>
+            )}
 
             {apiError && (
               <div role="alert" className="mb-5 rounded-xl border border-rose-400/20 bg-rose-400/10 px-3.5 py-3 text-sm text-rose-200">
@@ -225,7 +233,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               )}
 
               <button type="submit" disabled={isSubmitting} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 disabled:cursor-not-allowed disabled:opacity-65">
-                {isSubmitting ? (isRegister ? "Creating account…" : "Signing in…") : (isRegister ? "Create account" : "Sign in")}
+                {isSubmitting ? (isRegister ? "Creating demo account…" : "Signing in…") : (isRegister ? "Create demo account" : "Sign in to demo")}
                 {!isSubmitting && <ArrowRight size={16} />}
               </button>
             </form>
@@ -233,7 +241,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             <p className="mt-6 text-center text-sm text-slate-400">
               {isRegister ? "Already have a demo account? " : "New to the NexaLedger demo? "}
               <Link href={isRegister ? "/login" : "/register"} className="font-semibold text-[#087f5b] underline-offset-4 hover:underline">
-                {isRegister ? "Sign in" : "Create an account"}
+                {isRegister ? "Sign in" : "Create a demo account"}
               </Link>
             </p>
           </div>

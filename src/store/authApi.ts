@@ -41,6 +41,8 @@ type AuthUserResponse = {
   data: { user: AuthUser };
 };
 
+type RegistrationResponse = { status: "success"; message: string };
+
 type LogoutResponse = {
   success: true;
   message: string;
@@ -48,7 +50,7 @@ type LogoutResponse = {
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    register: build.mutation<AuthUserResponse, UserRegistrationInput>({
+    register: build.mutation<RegistrationResponse, UserRegistrationInput>({
       query: (body) => ({ url: "/auth/register", method: "POST", body }),
     }),
     login: build.mutation<AuthUserResponse, UserLoginInput>({

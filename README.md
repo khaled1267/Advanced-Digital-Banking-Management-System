@@ -67,7 +67,8 @@ Banking operations in this application are simulated. Financial actions are auth
 
 ### Platform
 
-- Login rate limiting and Transaction PIN rate limiting.
+- Login, registration, and Transaction PIN rate limiting.
+- Persistent login and registration limits use the MongoDB TTL-backed rate-limit collection. Registration is limited by normalized email and, when a trusted client IP is present, by IP. Registration fails closed if the database-backed limiter is unavailable.
 - Server-checked authentication, role permissions, and account ownership.
 - Session revocation on logout.
 - Responsive dashboard navigation and layouts.
@@ -175,7 +176,7 @@ MongoDB collection names are based on the Mongoose model configuration. Do not i
 - **Database integration tests have not been executed.** The 22 database-backed tests were skipped with **RUN_DB_INTEGRATION_TESTS=false**.
 - Passing automated tests does not prove that every MongoDB-backed financial workflow works in a deployed environment.
 - No verified public sandbox accounts are currently documented. See [Demo Access](#demo-access).
-- No verified Vercel Live Demo URL is available. Deployment verification is pending.
+- The source configures `https://advanced-digital-banking-management.vercel.app` as its production canonical host. The live deployment and the correspondence between that deployment and this checkout have not been independently verified.
 - Cloudinary upload, replacement, and removal require Cloudinary environment variables and still need environment-level verification.
 - Loan repayment schedules currently use principal only; no interest policy is configured.
 - Suspicious activity is flagged for human review; the application does not claim to provide automated fraud detection.
@@ -198,6 +199,9 @@ Copy **.env.example** to **.env.local** for local development. The application r
 | **LOGIN_RATE_LIMIT_WINDOW_SECONDS** | Optional | Login failure window in seconds; default 900. |
 | **LOGIN_ACCOUNT_MAX_ATTEMPTS** | Optional | Account login limit per window; default 5. |
 | **LOGIN_IP_MAX_ATTEMPTS** | Optional | IP login limit per window; default 30 when a trusted client IP is available. |
+| **REGISTRATION_RATE_LIMIT_WINDOW_SECONDS** | Optional | Registration attempt window; default 900 seconds. |
+| **REGISTRATION_ACCOUNT_MAX_ATTEMPTS** | Optional | Registration attempts per normalized email in the window; default 3. |
+| **REGISTRATION_IP_MAX_ATTEMPTS** | Optional | Registration attempts per trusted client IP in the window; default 10. |
 | **CLOUDINARY_CLOUD_NAME** | Optional | Enables supported profile image operations when configured with the other Cloudinary values. |
 | **CLOUDINARY_API_KEY** | Optional | Server-side Cloudinary API key. |
 | **CLOUDINARY_API_SECRET** | Optional | Server-side Cloudinary secret. |
@@ -224,6 +228,9 @@ RUN_DB_INTEGRATION_TESTS=false
 LOGIN_RATE_LIMIT_WINDOW_SECONDS=900
 LOGIN_ACCOUNT_MAX_ATTEMPTS=5
 LOGIN_IP_MAX_ATTEMPTS=30
+REGISTRATION_RATE_LIMIT_WINDOW_SECONDS=900
+REGISTRATION_ACCOUNT_MAX_ATTEMPTS=3
+REGISTRATION_IP_MAX_ATTEMPTS=10
 
 # Optional profile image support.
 CLOUDINARY_CLOUD_NAME=
@@ -328,7 +335,7 @@ An optional demo seed script exists. It is guarded to use the dedicated **bankin
 
 ## Deployment
 
-The project is built with Next.js and is suitable for deployment to Vercel, but an actual deployment has not been verified. No verified Live Demo URL was found in the project documentation or deployment configuration. **Deployment verification is pending; no deployment URL is claimed.**
+The source configures `https://advanced-digital-banking-management.vercel.app` as its production canonical host. The live deployment and the correspondence between that deployment and this checkout have not been independently verified.
 
 Before deployment:
 

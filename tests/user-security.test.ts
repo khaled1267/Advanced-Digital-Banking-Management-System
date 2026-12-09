@@ -383,6 +383,14 @@ test("registration API rejects invalid requests before using the database", asyn
       },
     },
     {
+      name: "email longer than 254 characters",
+      body: {
+        name: "Ada Lovelace",
+        email: `${"a".repeat(245)}@example.com`,
+        password: "correct horse battery",
+      },
+    },
+    {
       name: "invalid password",
       body: {
         name: "Ada Lovelace",
@@ -422,6 +430,17 @@ test("registration API rejects invalid requests before using the database", asyn
       assert.equal(responseText.includes("client-value"), false);
     });
   }
+});
+
+test("registration API rejects oversized bodies before using the database", async () => {
+  const request = new Request("http://localhost/api/v1/auth/register", {
+    method: "POST",
+    headers: { "content-type": "application/json", "content-length": "2049" },
+    body: "{}",
+  });
+  const response = await POST(request);
+  assert.equal(response.status, 413);
+  assert.match(await response.text(), /too large/i);
 });
 
 test("login API rejects invalid requests before using the database", async (t) => {
@@ -1662,8 +1681,9 @@ test("account statement CSV includes balances, safely escapes cells, and protect
 
   const emptyCsv = createAccountStatementCsv({ ...base, openingBalance: "0.00", closingBalance: "0.00", transactions: [] });
   assert.equal(emptyCsv.charCodeAt(0), 0xFEFF);
-  assert.equal(emptyCsv.slice(1).split("\r\n").filter(Boolean).length, 3);
+  assert.equal(emptyCsv.slice(1).split("\r\n").filter(Boolean).length, 4);
   assert.ok(emptyCsv.includes('"CLOSING_BALANCE","Closing balance'));
+  assert.ok(emptyCsv.includes('"EDUCATIONAL_NOTICE","NexaLedger Banking Simulator educational demo; not a real bank statement."'));
 });
 
 test("unpaginated account statement calculation returns every filtered transaction", () => {
@@ -1958,7 +1978,7 @@ test(
 );
 
 test(
-  "registration API stores a customer, rejects duplicate email, and omits secrets",
+  "registration API stores a customer and gives duplicate addresses the same safe acknowledgement",
   { skip: process.env.RUN_DB_INTEGRATION_TESTS !== "true" },
   async () => {
     loadIntegrationTestEnvironment();
@@ -1971,16 +1991,14 @@ test(
     try {
       const response = await POST(registrationRequest(body));
       const responseText = await response.text();
-      const responseBody = JSON.parse(responseText) as {
-        data?: { user?: Record<string, unknown> };
-      };
+      const responseBody = JSON.parse(responseText) as Record<string, unknown>;
 
       assert.equal(response.status, 201);
       createdByApi = true;
       assert.equal(responseText.includes(password), false);
       assert.equal(responseText.includes("passwordHash"), false);
-      assert.equal(responseBody.data?.user?.email, email);
-      assert.equal(responseBody.data?.user?.role, "CUSTOMER");
+      assert.doesNotMatch(responseText, new RegExp(email, "i"));
+      assert.equal(responseBody.status, "success");
 
       const storedUser = await User.findOne({ email }).select("+passwordHash");
       assert.ok(storedUser);
@@ -1989,7 +2007,9 @@ test(
       assert.equal(await verifyPassword(password, storedUser.passwordHash), true);
 
       const duplicateResponse = await POST(registrationRequest(body));
-      assert.equal(duplicateResponse.status, 409);
+      const duplicateText = await duplicateResponse.text();
+      assert.equal(duplicateResponse.status, response.status);
+      assert.equal(duplicateText, responseText);
     } finally {
       if (mongoose.connection.readyState === 1) {
         const deletion = await User.deleteOne({ email });

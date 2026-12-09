@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import { test } from "node:test";
 import { SignJWT } from "jose";
 import { NextRequest } from "next/server";
-import { createLoginRateLimiter, type RateLimitStore, type RateLimitBucket } from "../src/lib/login-rate-limit";
+import { createLoginRateLimiter, createRegistrationRateLimiter, type RateLimitStore, type RateLimitBucket } from "../src/lib/login-rate-limit";
 import { authenticateLoginUser } from "../src/lib/login-authentication";
 import { createSessionRevocationService } from "../src/lib/session-revocation";
 import { AUTH_COOKIE_NAME, createSessionToken, verifySessionToken } from "../src/lib/session";
@@ -63,6 +64,34 @@ test("IP limit is shared across account names and successful authentication can 
   assert.equal((await limiter.reserve("two@example.test", "192.0.2.10", now)).allowed, true);
   assert.equal((await limiter.reserve("three@example.test", "192.0.2.10", now)).allowed, true);
   assert.equal((await limiter.reserve("four@example.test", "192.0.2.10", now)).allowed, false);
+});
+
+test("registration attempts use persistent scoped account and IP buckets", async () => {
+  const store = new MemoryRateLimitStore();
+  const config = { windowSeconds: 60, accountMaximum: 2, ipMaximum: 2 };
+  const registrationLimiter = createRegistrationRateLimiter(store, config);
+  const loginLimiter = createLoginRateLimiter(store, config);
+  const now = new Date("2026-01-01T00:00:00Z");
+
+  const legacyAccountKey = createHmac("sha256", process.env.JWT_SECRET!)
+    .update("account:new@example.test")
+    .digest("hex");
+  store.buckets.set(legacyAccountKey, {
+    key: legacyAccountKey,
+    attempts: 1,
+    expiresAt: new Date(now.getTime() + 60_000),
+  });
+  assert.equal((await loginLimiter.reserve("new@example.test", "192.0.2.12", now)).allowed, true);
+  assert.equal((await loginLimiter.reserve("new@example.test", "192.0.2.13", now)).allowed, false);
+
+  assert.equal((await registrationLimiter.reserve("new@example.test", "192.0.2.10", now)).allowed, true);
+  assert.equal((await registrationLimiter.reserve("new@example.test", "192.0.2.10", now)).allowed, true);
+  assert.equal((await registrationLimiter.reserve("new@example.test", "192.0.2.10", now)).allowed, false);
+
+  assert.equal((await registrationLimiter.reserve("other@example.test", "192.0.2.11", now)).allowed, true);
+  assert.equal((await registrationLimiter.reserve("third@example.test", "192.0.2.11", now)).allowed, true);
+  assert.equal((await registrationLimiter.reserve("fourth@example.test", "192.0.2.11", now)).allowed, false);
+  assert.equal((await loginLimiter.reserve("other@example.test", "192.0.2.10", now)).allowed, true);
 });
 
 test("concurrent account reservations cannot exceed the configured allowed count", async () => {

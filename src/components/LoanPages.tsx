@@ -367,7 +367,7 @@ export function CustomerLoansPage() {
   ];
 
   return <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 lg:px-10 lg:py-9">
-    <LoanPageHeading eyebrow="Personal banking" title="My loans" description="Apply for a loan, follow its progress and make repayments on disbursed loans."/>
+    <LoanPageHeading eyebrow="Customer demo workspace" title="Sample loan workflows" description="Explore a fictional loan application, its review, and simulated repayment activity."/>
     {summary.isLoading ? <div role="status" aria-label="Loading loan summary" className="mb-5 grid animate-pulse grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">{Array.from({ length: 6 }, (_, index) => <div key={index} className="h-24 rounded-2xl bg-[#10182b]"/>)}</div>
       : summary.isError ? <div className="mb-5"><LoanLoadError title="Could not load loan overview" error={summary.error} onRetry={() => void summary.refetch()}/></div>
         : <section aria-label="Loan overview" className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">{summaryCards.map((card) => <article key={card.label} className="rounded-2xl border border-white/[0.08] bg-[#10182b] p-4 shadow-sm"><p className="text-[10px] font-medium text-slate-400">{card.label}</p><p className="mt-3 break-words text-xl font-semibold tracking-tight text-slate-100">{card.value}</p></article>)}</section>}

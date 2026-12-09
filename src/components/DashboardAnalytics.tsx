@@ -153,7 +153,7 @@ export function DashboardAnalytics({ role }: { role: DashboardRole }) {
         : !data ? <Empty/> : data.role !== dashboardRole ? <Empty>Analytics are unavailable for this role.</Empty>
           : <>
             {data.role === "ADMIN" && <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <SummaryMetric label="Total bank balance" value={exactBdt(data.summary.bankBalance)} detail="Combined stored account balances"/>
+              <SummaryMetric label="Total simulated account balance" value={exactBdt(data.summary.bankBalance)} detail="Combined balance in this software demo"/>
               <SummaryMetric label="Successful deposits" value={exactBdt(data.summary.deposits)} detail={`${data.summary.depositCount.toLocaleString("en-BD")} completed records · all time`}/>
               <SummaryMetric label="Successful withdrawals" value={exactBdt(data.summary.withdrawals)} detail={`${data.summary.withdrawalCount.toLocaleString("en-BD")} completed records · all time`}/>
               <SummaryMetric label="Transaction records" value={data.summary.transactionCount.toLocaleString("en-BD")} detail="All stored transaction statuses"/>

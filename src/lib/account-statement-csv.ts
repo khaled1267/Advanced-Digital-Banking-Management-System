@@ -81,6 +81,16 @@ export function createAccountStatementCsv(data: AccountStatementCsvData) {
       "",
       formatBdt(data.closingBalance),
     ]),
+    row([
+      "",
+      "",
+      "EDUCATIONAL_NOTICE",
+      "NexaLedger Banking Simulator educational demo; not a real bank statement.",
+      "",
+      "",
+      "",
+      "",
+    ]),
   ];
 
   return `\uFEFF${rows.join("\r\n")}\r\n`;

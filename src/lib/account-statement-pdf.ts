@@ -99,7 +99,7 @@ function drawContinuationHeader(doc: PdfDocument, data: AccountStatementPdfData)
     .font("Helvetica")
     .fontSize(8)
     .fillColor(COLORS.muted)
-    .text(`Sample account statement · ${data.accountNumber} · continued`, PAGE_MARGIN, PAGE_MARGIN + 19, {
+    .text(`Educational demo statement · ${data.accountNumber} · continued`, PAGE_MARGIN, PAGE_MARGIN + 19, {
       lineBreak: false,
     });
   return drawTableHeader(doc, PAGE_MARGIN + 38);
@@ -156,7 +156,7 @@ function addPageFooter(doc: PdfDocument, pageNumber: number, totalPages: number)
     .font("Helvetica")
     .fontSize(7)
     .fillColor(COLORS.muted)
-    .text("NexaLedger Banking Simulator · Educational sample statement", PAGE_MARGIN, footerY, {
+    .text("EDUCATIONAL DEMO · NOT A REAL BANK STATEMENT", PAGE_MARGIN, footerY, {
       lineBreak: false,
     })
     .text(`Page ${pageNumber} of ${totalPages}`, PAGE_MARGIN, footerY, {
@@ -178,7 +178,7 @@ function drawFirstPageHeading(doc: PdfDocument, data: AccountStatementPdfData) {
     .font("Helvetica-Bold")
     .fontSize(13)
     .fillColor(COLORS.green)
-    .text("SAMPLE ACCOUNT STATEMENT", PAGE_MARGIN, PAGE_MARGIN + 50, { lineBreak: false });
+    .text("EDUCATIONAL DEMO · NOT A BANK STATEMENT", PAGE_MARGIN, PAGE_MARGIN + 50, { lineBreak: false });
   doc
     .font("Helvetica")
     .fontSize(8)
@@ -261,7 +261,7 @@ export async function createAccountStatementPdf(data: AccountStatementPdfData) {
       info: {
         Title: "NexaLedger Banking Simulator Sample Account Statement",
         Author: "NexaLedger Banking Simulator",
-        Subject: `Account statement for ${data.accountNumber}`,
+        Subject: `Educational demo statement for ${data.accountNumber} - not a bank statement`,
       },
     });
     const chunks: Buffer[] = [];

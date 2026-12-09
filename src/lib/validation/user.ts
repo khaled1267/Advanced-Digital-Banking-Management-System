@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const nameSchema = z.string().trim().min(2).max(100);
 
-export const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
+export const emailSchema = z.string().trim().max(254).toLowerCase().pipe(z.email());
 
 export const passwordSchema = z.string().min(12).max(128);
 

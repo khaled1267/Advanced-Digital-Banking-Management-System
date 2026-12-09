@@ -6,6 +6,8 @@ import { LoginRateLimit } from "@/models/LoginRateLimit";
 const DEFAULT_WINDOW_SECONDS = 15 * 60;
 const DEFAULT_ACCOUNT_LIMIT = 5;
 const DEFAULT_IP_LIMIT = 30;
+const DEFAULT_REGISTRATION_ACCOUNT_LIMIT = 3;
+const DEFAULT_REGISTRATION_IP_LIMIT = 10;
 
 export class LoginRateLimitConfigError extends Error {
   constructor() {
@@ -63,7 +65,15 @@ export function getLoginRateLimitConfig() {
   };
 }
 
-function hashBucket(kind: "account" | "ip", value: string) {
+export function getRegistrationRateLimitConfig() {
+  return {
+    windowSeconds: positiveInteger(process.env.REGISTRATION_RATE_LIMIT_WINDOW_SECONDS, DEFAULT_WINDOW_SECONDS),
+    accountMaximum: positiveInteger(process.env.REGISTRATION_ACCOUNT_MAX_ATTEMPTS, DEFAULT_REGISTRATION_ACCOUNT_LIMIT),
+    ipMaximum: positiveInteger(process.env.REGISTRATION_IP_MAX_ATTEMPTS, DEFAULT_REGISTRATION_IP_LIMIT),
+  };
+}
+
+function hashBucket(kind: "account" | "ip" | "registration-account" | "registration-ip", value: string) {
   const { JWT_SECRET } = getAuthEnv();
   return createHmac("sha256", JWT_SECRET).update(`${kind}:${value}`).digest("hex");
 }
@@ -151,17 +161,23 @@ const mongoStore: RateLimitStore = {
   },
 };
 
-export function createLoginRateLimiter(store: RateLimitStore, config: ReturnType<typeof getLoginRateLimitConfig>) {
+function createAuthAttemptRateLimiter(
+  store: RateLimitStore,
+  config: ReturnType<typeof getLoginRateLimitConfig>,
+  scope: "login" | "registration",
+) {
   return {
     async reserve(email: string, ip: string | null, now = new Date()) {
-      const account = await store.reserve(hashBucket("account", email.trim().toLowerCase()), now, config.windowSeconds, config.accountMaximum);
+      const accountBucketKind = scope === "login" ? "account" : "registration-account";
+      const ipBucketKind = scope === "login" ? "ip" : "registration-ip";
+      const account = await store.reserve(hashBucket(accountBucketKind, email.trim().toLowerCase()), now, config.windowSeconds, config.accountMaximum);
       if (account.attempts > config.accountMaximum) return { allowed: false as const, release: async () => {} };
 
       if (!ip) return { allowed: true as const, release: () => store.release(account.key, account.expiresAt) };
 
       let ipBucket: RateLimitBucket;
       try {
-        ipBucket = await store.reserve(hashBucket("ip", ip), now, config.windowSeconds, config.ipMaximum);
+        ipBucket = await store.reserve(hashBucket(ipBucketKind, ip), now, config.windowSeconds, config.ipMaximum);
       } catch (error) {
         await store.release(account.key, account.expiresAt);
         throw error;
@@ -181,9 +197,23 @@ export function createLoginRateLimiter(store: RateLimitStore, config: ReturnType
   };
 }
 
-let defaultLimiter: ReturnType<typeof createLoginRateLimiter> | undefined;
+export function createLoginRateLimiter(store: RateLimitStore, config: ReturnType<typeof getLoginRateLimitConfig>) {
+  return createAuthAttemptRateLimiter(store, config, "login");
+}
+
+export function createRegistrationRateLimiter(store: RateLimitStore, config: ReturnType<typeof getRegistrationRateLimitConfig>) {
+  return createAuthAttemptRateLimiter(store, config, "registration");
+}
+
+let defaultLoginLimiter: ReturnType<typeof createLoginRateLimiter> | undefined;
+let defaultRegistrationLimiter: ReturnType<typeof createRegistrationRateLimiter> | undefined;
 
 export async function reserveLoginAttempt(email: string, headers: Headers) {
-  defaultLimiter ??= createLoginRateLimiter(mongoStore, getLoginRateLimitConfig());
-  return defaultLimiter.reserve(email, readClientIp(headers));
+  defaultLoginLimiter ??= createLoginRateLimiter(mongoStore, getLoginRateLimitConfig());
+  return defaultLoginLimiter.reserve(email, readClientIp(headers));
+}
+
+export async function reserveRegistrationAttempt(email: string, headers: Headers) {
+  defaultRegistrationLimiter ??= createRegistrationRateLimiter(mongoStore, getRegistrationRateLimitConfig());
+  return defaultRegistrationLimiter.reserve(email, readClientIp(headers));
 }

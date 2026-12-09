@@ -158,7 +158,7 @@ function RequestStatusPanel({ title, detail, pending, approved, rejected, href, 
 function PageIntro({ role, name }: { role: DashboardRole; name?: string }) {
   const title = role === "customer" ? `Welcome${name ? `, ${name.split(" ")[0]}` : " back"}` : role === "staff" ? "Branch workspace" : "Bank overview";
   const detail = role === "customer" ? "A clear picture of your accounts and daily banking." : role === "staff" ? "Customer accounts and review queues available to your role." : "Banking activity and operational queues at a glance.";
-  return <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-300">{role === "customer" ? "Personal banking" : role === "staff" ? "Branch operations" : "Administration"}</p><h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100 sm:text-3xl">{title}</h1><p className="mt-1.5 text-sm text-slate-400">{detail}</p></div><span className="inline-flex items-center gap-2 rounded-full border border-blue-300/15 bg-blue-300/[0.06] px-3 py-2 text-[10px] font-medium text-blue-200"><span className="h-1.5 w-1.5 rounded-full bg-blue-300"/>Simulation workspace</span></div>;
+  return <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-300">{role === "customer" ? "Customer demo workspace" : role === "staff" ? "Staff demo workspace" : "Administration demo"}</p><h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100 sm:text-3xl">{title}</h1><p className="mt-1.5 text-sm text-slate-400">{detail}</p></div><span className="inline-flex items-center gap-2 rounded-full border border-blue-300/15 bg-blue-300/[0.06] px-3 py-2 text-[10px] font-medium text-blue-200"><span className="h-1.5 w-1.5 rounded-full bg-blue-300"/>Simulation workspace</span></div>;
 }
 
 export function DashboardOverview({ role }: { role: DashboardRole }) {
@@ -197,7 +197,7 @@ export function DashboardOverview({ role }: { role: DashboardRole }) {
   ];
   const adminMetrics: Metric[] = [
     { label: "Customers", value: String(customers.data?.data.total ?? 0), animationTarget: BigInt(customers.data?.data.total ?? 0), animationFormat: "integer", detail: "Registered customer profiles", icon: Users, loading: customers.isLoading, error: customers.isError, accent: "blue" },
-    { label: "Bank accounts", value: String(managedAccounts.data?.data.total ?? 0), animationTarget: BigInt(managedAccounts.data?.data.total ?? 0), animationFormat: "integer", detail: "Accounts on record", icon: Building2, loading: managedAccounts.isLoading, error: managedAccounts.isError, accent: "cyan" },
+    { label: "Demo accounts", value: String(managedAccounts.data?.data.total ?? 0), animationTarget: BigInt(managedAccounts.data?.data.total ?? 0), animationFormat: "integer", detail: "Accounts on record", icon: Building2, loading: managedAccounts.isLoading, error: managedAccounts.isError, accent: "cyan" },
     { label: "Deposit requests", value: String(managedDeposits.data?.data.summary.total ?? 0), animationTarget: BigInt(managedDeposits.data?.data.summary.total ?? 0), animationFormat: "integer", detail: `${managedDeposits.data?.data.summary.pending ?? 0} pending · request count`, icon: ArrowDownLeft, loading: managedDeposits.isLoading, error: managedDeposits.isError, accent: "violet" },
     { label: "Withdrawal requests", value: String(managedWithdrawals.data?.data.summary.total ?? 0), animationTarget: BigInt(managedWithdrawals.data?.data.summary.total ?? 0), animationFormat: "integer", detail: `${managedWithdrawals.data?.data.summary.pending ?? 0} pending · request count`, icon: ArrowUpRight, loading: managedWithdrawals.isLoading, error: managedWithdrawals.isError, accent: "amber" },
     { label: "Transactions (7 days)", value: String(managedTransactions.data?.data.summary.total ?? 0), animationTarget: BigInt(managedTransactions.data?.data.summary.total ?? 0), animationFormat: "integer", detail: "Recent bank-wide transaction records", icon: Activity, loading: managedTransactions.isLoading, error: managedTransactions.isError, accent: "blue" },
@@ -225,7 +225,7 @@ export function DashboardOverview({ role }: { role: DashboardRole }) {
     { label: "Transactions", description: "Review banking activity", icon: Activity, href: "/admin/transactions" },
   ] : [
     { label: "Manage customers", description: "Review user access and status", icon: Users, href: "/admin/users" },
-    { label: "Manage accounts", description: "Open and manage bank accounts", icon: CreditCard, href: "/admin/accounts" },
+    { label: "Manage accounts", description: "Open and manage simulated accounts", icon: CreditCard, href: "/admin/accounts" },
     { label: "Deposit requests", description: "Review deposit operations", icon: ArrowDownLeft, href: "/admin/deposits" },
     { label: "Withdrawal requests", description: "Review withdrawal operations", icon: ArrowUpRight, href: "/admin/withdrawals" },
     { label: "Loan management", description: "Review, approve and disburse loans", icon: HandCoins, href: "/admin/loans" },

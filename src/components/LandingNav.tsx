@@ -87,7 +87,7 @@ export default function LandingNav() {
         <div className="landing-nav-actions">
           {renderThemeToggle("landing-theme-toggle")}
           <Link className="landing-login" href="/login">Log in</Link>
-          <Link className="landing-button landing-button-small" href="/register">Get started <ArrowUpRight size={15} /></Link>
+          <Link className="landing-button landing-button-small" href="/register">Create demo account <ArrowUpRight size={15} /></Link>
         </div>
 
         <button
@@ -105,7 +105,7 @@ export default function LandingNav() {
         {links.map(([label, href]) => <a key={href} href={href} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>{label}</a>)}
         {renderThemeToggle("landing-theme-toggle landing-mobile-theme-toggle", open ? 0 : -1)}
         <Link href="/login" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>Log in</Link>
-        <Link className="landing-button" href="/register" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>Get started <ArrowUpRight size={16} /></Link>
+        <Link className="landing-button" href="/register" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>Create demo account <ArrowUpRight size={16} /></Link>
       </div>
     </header>
   );
