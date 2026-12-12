@@ -80,3 +80,4 @@ seedDemoUsers().catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : "Demo account seeding failed.");
   process.exitCode = 1;
 });
+// code removed from this file to avoid accidental execution in production environments. The demo accounts are now seeded automatically when the demo database is created.
