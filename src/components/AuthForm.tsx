@@ -127,11 +127,11 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     "mt-2 w-full rounded-xl border border-white/[0.08] bg-[#10182b] px-3.5 py-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-400/15";
 
   return (
-    <main className="min-h-screen bg-[#080c18] lg:grid lg:grid-cols-2">
-      <section className="relative hidden min-h-screen overflow-hidden bg-blue-600 px-12 py-10 text-white lg:flex lg:flex-col lg:justify-between xl:px-20">
+    <main className="auth-page min-h-screen bg-[#080c18] lg:grid lg:grid-cols-2">
+      <section className="auth-side-panel relative hidden min-h-screen overflow-hidden bg-blue-600 px-12 py-10 text-white lg:flex lg:flex-col lg:justify-between xl:px-20">
         <div className="absolute -right-32 top-28 h-96 w-96 rounded-full border border-white/10" />
         <div className="absolute -right-16 top-44 h-64 w-64 rounded-full border border-white/10" />
-        <Link href="/" className="relative inline-flex w-fit items-center gap-3" aria-label="NexaLedger Banking Simulator home">
+        <Link href="/" className="relative inline-flex w-fit items-center gap-3" aria-label="NexaLedger home">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
             <Landmark size={21} />
           </span>
@@ -140,15 +140,15 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
         <div className="relative max-w-lg py-12">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-blue-100">
-            <BookOpen size={14} /> Educational software demo
+            <BookOpen size={14} /> Banking software simulator
           </span>
           <h1 className="mt-7 text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">
-            {isRegister ? "Explore simulated banking workflows." : "Welcome back to the NexaLedger demo."}
+            {isRegister ? "Create your customer workspace." : "Welcome back to NexaLedger."}
           </h1>
           <p className="mt-5 max-w-md text-sm leading-7 text-blue-100/75">
             {isRegister
-              ? "Create a demo account with fictional information to explore this learning project."
-              : "Sign in to continue exploring this simulated banking software project."}
+              ? "Create a customer account to use the banking management simulator."
+              : "Sign in to continue to your banking management workspace."}
           </p>
           <div className="mt-10 max-w-sm rounded-2xl border border-white/10 bg-white/[0.07] p-5 backdrop-blur-sm">
             <div className="flex items-center gap-3">
@@ -158,7 +158,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           </div>
         </div>
 
-        <p className="relative text-xs text-blue-100/70">NexaLedger Banking Simulator · Educational software project · Not a real bank.</p>
+        <p className="relative text-xs text-blue-100/70">NexaLedger · Banking software simulator · Not a real bank.</p>
       </section>
 
       <section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8">
@@ -168,26 +168,26 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             <span className="text-base font-bold tracking-tight">NexaLedger<span className="text-cyan-300">.</span></span>
           </Link>
 
-          <div className="mb-5 rounded-xl border border-amber-300/30 bg-amber-300/10 p-4 text-xs leading-5 text-amber-100" role="note" aria-label="Educational demo notice">
-            Demo environment only. This is not a real banking service. Use only fictional test information. Never use your real banking credentials or financial details.
+          <div className="auth-simulator-notice mb-5 rounded-xl border p-4 text-xs leading-5" role="note" aria-label="Software simulator notice">
+            NexaLedger is a software simulator, not a real bank or financial service. Use fictional information only; never enter real banking credentials or financial details.
           </div>
 
-          <div className="rounded-3xl border border-white/[0.08] bg-[#10182b] p-6 shadow-[0_12px_45px_rgba(15,23,42,0.06)] sm:p-9">
+          <div className="auth-card rounded-3xl border border-white/[0.08] bg-[#10182b] p-6 shadow-[0_12px_45px_rgba(15,23,42,0.06)] sm:p-9">
             <div className="mb-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200">NexaLedger Banking Simulator</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200">NexaLedger Banking Management System</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100">
-                {isRegister ? "Create a demo account" : "Welcome back"}
+                {isRegister ? "Create customer account" : "Welcome back"}
               </h2>
               <p className="mt-2 text-sm text-slate-400">
-                {isRegister ? "Use fictional test information only." : "Enter your NexaLedger demo account details."}
+                {isRegister ? "Use fictional information for this software simulator." : "Enter your NexaLedger account details."}
               </p>
             </div>
 
             {isRegister && (
-              <aside className="mb-5 rounded-xl border border-blue-300/15 bg-blue-300/[0.06] p-3.5 text-xs leading-5 text-slate-300" aria-label="Demo account information">
-                <p className="font-semibold text-slate-100">What this demo stores</p>
-                <p className="mt-1">The simulator stores the display name and email you enter, plus an Argon2id hash of your password. Demo workflow activity and optional profile photos may also be associated with your account.</p>
-                <p className="mt-1">No real bank, payment network, or email verification is connected. There is no self-service or published account-deletion request process, so use fictional information only.</p>
+              <aside className="mb-5 rounded-xl border border-blue-300/15 bg-blue-300/[0.06] p-3.5 text-xs leading-5 text-slate-300" aria-label="Simulator account information">
+                <p className="font-semibold text-slate-100">Before you create an account</p>
+                <p className="mt-1">The application stores the name and email you provide, an Argon2id password hash, and any activity you create. Optional profile photos may also be associated with your account.</p>
+                <p className="mt-1">No real bank, payment network, or email verification is connected. There is no self-service account-deletion process, so use fictional information only.</p>
               </aside>
             )}
 
@@ -233,15 +233,15 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               )}
 
               <button type="submit" disabled={isSubmitting} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 disabled:cursor-not-allowed disabled:opacity-65">
-                {isSubmitting ? (isRegister ? "Creating demo account…" : "Signing in…") : (isRegister ? "Create demo account" : "Sign in to demo")}
+                {isSubmitting ? (isRegister ? "Creating account…" : "Signing in…") : (isRegister ? "Create account" : "Sign in")}
                 {!isSubmitting && <ArrowRight size={16} />}
               </button>
             </form>
 
             <p className="mt-6 text-center text-sm text-slate-400">
-              {isRegister ? "Already have a demo account? " : "New to the NexaLedger demo? "}
+              {isRegister ? "Already have an account? " : "New to NexaLedger? "}
               <Link href={isRegister ? "/login" : "/register"} className="font-semibold text-[#087f5b] underline-offset-4 hover:underline">
-                {isRegister ? "Sign in" : "Create a demo account"}
+                {isRegister ? "Sign in" : "Create account"}
               </Link>
             </p>
           </div>

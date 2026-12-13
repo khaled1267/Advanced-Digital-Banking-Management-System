@@ -12,8 +12,6 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   Building2,
-  ClipboardList,
-  FileBarChart,
   FileText,
   HandCoins,
   LayoutDashboard,
@@ -22,7 +20,6 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
-  Settings,
   ShieldCheck,
   Moon,
   Sun,
@@ -86,17 +83,13 @@ const roleContent: Record<DashboardRole, { workspace: string; title: string; nav
       { label: "Transactions", icon: Activity, href: "/admin/transactions" },
       { label: "Suspicious review", icon: AlertTriangle, href: "/admin/suspicious-transactions" },
       { label: "Statements", icon: FileText, href: "/statements" },
-      { label: "Deposit Management", icon: ArrowDownLeft, href: "/admin/deposits" },
-      { label: "Withdrawal Management", icon: ArrowUpRight, href: "/admin/withdrawals" },
-      { label: "Transfers", icon: ArrowLeftRight },
+      { label: "Deposits", icon: ArrowDownLeft, href: "/admin/deposits" },
+      { label: "Withdrawals", icon: ArrowUpRight, href: "/admin/withdrawals" },
       { label: "Loans", icon: HandCoins, href: "/admin/loans" },
-      { label: "Reports", icon: FileBarChart },
-      { label: "Audit Logs", icon: ClipboardList },
-      { label: "Settings", icon: Settings },
     ],
   },
   staff: {
-    workspace: "Staff demo workspace",
+    workspace: "Operations",
     title: "Staff dashboard",
     nav: [
       { label: "Overview", icon: LayoutDashboard, href: "/staff/dashboard" },
@@ -105,14 +98,13 @@ const roleContent: Record<DashboardRole, { workspace: string; title: string; nav
       { label: "Accounts", icon: Building2, href: "/admin/accounts" },
       { label: "Transactions", icon: Activity, href: "/admin/transactions" },
       { label: "Statements", icon: FileText, href: "/statements" },
-      { label: "Deposit Management", icon: ArrowDownLeft, href: "/admin/deposits" },
-      { label: "Withdrawal Management", icon: ArrowUpRight, href: "/admin/withdrawals" },
+      { label: "Deposits", icon: ArrowDownLeft, href: "/admin/deposits" },
+      { label: "Withdrawals", icon: ArrowUpRight, href: "/admin/withdrawals" },
       { label: "Loan Assistance", icon: HandCoins, href: "/staff/loans" },
-      { label: "Settings", icon: Settings },
     ],
   },
   customer: {
-    workspace: "Customer demo workspace",
+    workspace: "Customer banking",
     title: "Your dashboard",
     nav: [
       { label: "Overview", icon: LayoutDashboard, href: "/dashboard" },
@@ -125,7 +117,6 @@ const roleContent: Record<DashboardRole, { workspace: string; title: string; nav
       { label: "My Loans", icon: HandCoins, href: "/loans" },
       { label: "Notifications", icon: Bell, href: "/notifications" },
       { label: "Profile", icon: UserRound, href: "/profile" },
-      { label: "Settings", icon: Settings },
     ],
   },
 };
@@ -149,7 +140,10 @@ export function DashboardShell({ role, children }: { role: DashboardRole; childr
   const displayName = sessionUser?.name ?? "Bank user";
   const displayEmail = sessionUser?.email ?? content.workspace;
 
-  const currentNavItem = content.nav.find((item) => item.href?.split("#")[0] === pathname);
+  const currentNavItem = content.nav.find((item) => {
+    const href = item.href?.split("#")[0];
+    return href === pathname || Boolean(href && href !== "/" && pathname.startsWith(`${href}/`));
+  });
   const pageTitle = pathname === "/admin/users"
     ? "User management"
     : pathname === "/staff/customers/new"
@@ -157,7 +151,7 @@ export function DashboardShell({ role, children }: { role: DashboardRole; childr
     : pathname === "/staff/customers/verification" || pathname === "/admin/customers/verification"
       ? "Customer verification"
     : pathname === "/admin/accounts"
-      ? "Demo accounts"
+      ? "Account management"
       : pathname === "/statements"
         ? "Account statements"
         : pathname.startsWith("/accounts/")
@@ -245,7 +239,7 @@ export function DashboardShell({ role, children }: { role: DashboardRole; childr
         className={`dashboard-sidebar dashboard-sidebar-drawer fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col border-r border-white/[0.07] bg-[#080916] px-4 py-5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${desktopSidebarOpen ? "is-desktop-expanded" : "is-desktop-collapsed"} ${mobileNavOpen ? "is-mobile-open translate-x-0" : "is-mobile-closed -translate-x-full"}`}
       >
         <div className="dashboard-sidebar-top flex items-center justify-between px-1">
-          <Link href={content.nav[0].href!} className="dashboard-sidebar-brand flex min-w-0 items-center gap-3" aria-label="NexaLedger Banking Simulator">
+          <Link href={content.nav[0].href!} className="dashboard-sidebar-brand flex min-w-0 items-center gap-3" aria-label="NexaLedger Banking Management System">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-400 to-blue-700 text-white shadow-lg shadow-blue-950/40"><Building2 size={21} strokeWidth={2.1} /></span>
             <span className="dashboard-brand-name text-[17px] font-bold tracking-tight text-white">NexaLedger<span className="text-cyan-300">.</span></span>
           </Link>
@@ -255,22 +249,19 @@ export function DashboardShell({ role, children }: { role: DashboardRole; childr
           <button ref={mobileCloseButtonRef} type="button" className="dashboard-interactive rounded-lg p-2 text-slate-400 transition hover:bg-white/5 hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 lg:hidden" aria-label="Close menu" aria-controls="dashboard-sidebar" onClick={() => setMobileNavOpen(false)}><X size={19} /></button>
         </div>
 
-        <div className="dashboard-sidebar-section mt-9 px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">{content.workspace}</div>
+        <div className="dashboard-sidebar-section mt-8 px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">{content.workspace}</div>
         <nav className="dashboard-sidebar-nav mt-3 flex-1 space-y-1 overflow-y-auto" aria-label={`${role} navigation`}>
           {content.nav.map((item) => {
             const Icon = item.icon;
-            const active = item.href?.split("#")[0] === pathname && !item.href.includes("#");
+            const href = item.href?.split("#")[0];
+            const active = Boolean(href && (href === pathname || (href !== "/" && pathname.startsWith(`${href}/`))) && !item.href?.includes("#"));
             const classes = `dashboard-shell-link dashboard-interactive relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[12px] font-medium transition-all duration-200 ease-out before:absolute before:bottom-2 before:left-0 before:top-2 before:w-[3px] before:scale-y-50 before:rounded-full before:bg-[#0D17E7] before:opacity-0 before:shadow-[0_0_12px_rgba(13,23,231,0.35)] before:transition before:duration-200 before:content-[''] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${active ? "dashboard-nav-active before:scale-y-100 before:opacity-100" : "text-slate-400 hover:translate-x-0.5 hover:bg-white/[0.05] hover:text-slate-100"}`;
 
             return item.href ? (
               <Link key={item.label} href={item.href} className={classes} aria-label={item.label} aria-current={active ? "page" : undefined} title={!desktopSidebarOpen ? item.label : undefined} onClick={() => setMobileNavOpen(false)}>
                 <Icon size={17} /><span className="dashboard-sidebar-label">{item.label}</span>
               </Link>
-            ) : (
-              <div key={item.label} className={`${classes} cursor-not-allowed text-slate-600`} aria-disabled="true" aria-label={`${item.label}, not available yet`} title={!desktopSidebarOpen ? `${item.label} — not available yet` : "This area is not available yet"}>
-                <Icon size={17} /><span className="dashboard-sidebar-label">{item.label}</span><span className="dashboard-sidebar-soon ml-auto text-[9px] font-medium text-slate-600">Soon</span>
-              </div>
-            );
+            ) : null;
           })}
         </nav>
 
@@ -307,18 +298,18 @@ export function DashboardShell({ role, children }: { role: DashboardRole; childr
         <header className="dashboard-header sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-white/[0.07] bg-[#050610]/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button ref={mobileMenuButtonRef} type="button" className="dashboard-interactive rounded-lg p-2 text-slate-300 transition hover:bg-white/[0.06] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 lg:hidden" aria-label="Open navigation menu" aria-expanded={mobileNavOpen} aria-controls="dashboard-sidebar" onClick={() => setMobileNavOpen(true)}><Menu size={20} /></button>
-            <div><p className="text-[18px] text-slate-600 font-bold">NexaLedger Banking Simulator <span className="px-1 text-slate-700 font-bold">/</span> {content.workspace}</p><p className="mt-0.5 text-[15px] font-semibold text-slate-200">{pageTitle}</p></div>
+            <div className="min-w-0"><p className="truncate text-xs font-medium text-slate-400">NexaLedger <span className="px-1 text-slate-600">/</span> {content.workspace}</p><p className="mt-0.5 truncate text-base font-semibold text-slate-100">{pageTitle}</p></div>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
-            <span className="hidden items-center gap-1.5 rounded-full border border-blue-300/15 bg-blue-300/[0.06] px-2.5 py-1 text-[10px] font-medium text-blue-200 sm:flex"><ShieldCheck size={12} /> Demo session</span>
+            <span className="hidden items-center gap-1.5 rounded-full border border-blue-300/15 bg-blue-300/[0.06] px-2.5 py-1.5 text-[11px] font-medium text-blue-200 sm:flex"><ShieldCheck size={14} /> {sessionUser?.role ? sessionUser.role[0] + sessionUser.role.slice(1).toLowerCase() : "Verified session"}</span>
             {role === "customer" && <NotificationBell />}
             <div className="sm:hidden text-xs"><UserAvatar name={displayName} imageUrl={sessionUser?.profileImageUrl} className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-400/15 text-[11px] font-semibold text-blue-200" /></div><div className="hidden items-center gap-2.5 sm:flex"><UserAvatar name={displayName} imageUrl={sessionUser?.profileImageUrl} className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-400/15 text-[11px] font-semibold text-blue-200" /><span className="max-w-36 truncate text-xs font-semibold text-slate-300">{displayName}</span></div>
           </div>
         </header>
 
-        <aside role="note" aria-label="Educational demo notice" className="border-b border-amber-200/20 bg-amber-300/[0.08] px-4 py-3 text-amber-50 sm:px-6 lg:px-8">
-          <p className="text-[11px] font-bold tracking-[0.12em] sm:text-xs">EDUCATIONAL DEMO ONLY</p>
-          <p className="mt-1 text-xs leading-5 text-amber-50/90">NexaLedger is an educational banking simulation, not a real bank or financial service. Never enter real banking credentials or financial information.</p>
+        <aside role="note" aria-label="Software simulator notice" className="dashboard-simulator-notice flex flex-wrap items-center gap-x-2 gap-y-1 border-b px-4 py-2.5 sm:px-6 lg:px-8">
+          <ShieldCheck size={15} aria-hidden="true" />
+          <p className="text-xs leading-5">NexaLedger is a banking management software simulator, not a real bank or financial service.</p>
         </aside>
 
         <div className="dashboard-page-content dashboard-route-enter">{children ?? <DashboardOverview role={role} />}</div>

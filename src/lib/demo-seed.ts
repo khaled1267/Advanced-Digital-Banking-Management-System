@@ -3,7 +3,7 @@ export const DEMO_SEED_CONFIRMATION = "CREATE_NORTHSTAR_DEMO_ACCOUNTS";
 
 type DemoSeedEnvironment = {
   NODE_ENV?: string;
-  MONGODB_DATABASE?: string;
+  MONGODB_DEMO_DATABASE?: string;
   DEMO_SEED_CONFIRMATION?: string;
   MONGODB_DEMO_URI?: string;
   DEMO_ADMIN_PASSWORD?: string;
@@ -16,8 +16,8 @@ export function assertSafeDemoSeedEnvironment(env: DemoSeedEnvironment) {
     throw new Error("Demo seeding is disabled when NODE_ENV is production.");
   }
 
-  if (env.MONGODB_DATABASE !== DEMO_DATABASE) {
-    throw new Error(`Set MONGODB_DATABASE exactly to ${DEMO_DATABASE} to seed demo accounts.`);
+  if (env.MONGODB_DEMO_DATABASE !== DEMO_DATABASE) {
+    throw new Error(`Set MONGODB_DEMO_DATABASE exactly to ${DEMO_DATABASE} to seed demo accounts.`);
   }
 
   if (env.DEMO_SEED_CONFIRMATION !== DEMO_SEED_CONFIRMATION) {

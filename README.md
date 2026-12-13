@@ -191,7 +191,8 @@ Copy **.env.example** to **.env.local** for local development. The application r
 | **MONGODB_URI** | Required by application | MongoDB URI for the current environment. Keep the credential private. |
 | **MONGODB_DATABASE** | Required by application | Database name selected by the application. |
 | **JWT_SECRET** | Required by authentication | Private signing and HMAC secret; at least 32 characters. |
-| **MONGODB_DEMO_URI** | Demo seed only | Dedicated MongoDB URI used only by the explicit demo seed script. It does not replace **MONGODB_URI** for normal application requests. |
+| **MONGODB_DEMO_URI** | Optional demo seed only | Separate, restricted MongoDB URI used only by the explicit demo seed script. It does not replace **MONGODB_URI** for application requests. |
+| **MONGODB_DEMO_DATABASE** | Optional demo seed only | Dedicated isolated database name for the seed script; it must be **banking_management_demo**. |
 | **DEMO_ADMIN_PASSWORD**, **DEMO_STAFF_PASSWORD**, **DEMO_CUSTOMER_PASSWORD** | Demo seed only | Separate private passwords (12-128 characters) for the three fictional demo users. Never commit or share these values publicly. |
 | **DEMO_SEED_CONFIRMATION** | Demo seed only | Explicit confirmation required by the seed script. |
 | **MONGODB_TEST_DATABASE** | Database tests only | Dedicated, disposable test database name. |
@@ -209,12 +210,13 @@ Copy **.env.example** to **.env.local** for local development. The application r
 Example template; replace placeholders in a private local or deployment environment file only:
 
 ~~~env
-MONGODB_URI=mongodb+srv://<demo-user>:<encoded-password>@<cluster-host>/
-MONGODB_DATABASE=banking_management_demo
+MONGODB_URI=mongodb+srv://<username>:<encoded-password>@<cluster-host>/
+MONGODB_DATABASE=banking_management
 JWT_SECRET=<random-secret-at-least-32-characters>
 
-# Optional seed-only connection. Restrict its database user to the demo database.
-MONGODB_DEMO_URI=mongodb+srv://<demo-user>:<encoded-password>@<cluster-host>/
+# Optional seed-only connection. Use a separate cluster or a database-restricted user.
+MONGODB_DEMO_URI=mongodb+srv://<demo-user>:<encoded-password>@<demo-cluster-host>/
+MONGODB_DEMO_DATABASE=banking_management_demo
 DEMO_ADMIN_PASSWORD=<private-admin-demo-password>
 DEMO_STAFF_PASSWORD=<private-staff-demo-password>
 DEMO_CUSTOMER_PASSWORD=<private-customer-demo-password>
@@ -240,8 +242,8 @@ CLOUDINARY_API_SECRET=
 
 ### Environment separation
 
-- **Local demo:** use a MongoDB user restricted to a dedicated demo database such as **banking_management_demo**. Set **MONGODB_URI** and **MONGODB_DATABASE** for the app. Use fictional data only.
-- **Demo seeding:** the seed script uses **MONGODB_DEMO_URI** and requires **MONGODB_DATABASE=banking_management_demo**, a non-production environment, and explicit confirmation. Never point it at production.
+- **Application database:** set **MONGODB_DATABASE=banking_management** for this application. The checked-in template uses that database.
+- **Demo seeding:** this optional workflow uses **MONGODB_DEMO_URI** and **MONGODB_DEMO_DATABASE=banking_management_demo**, plus a non-production environment and explicit confirmation. It does not change the application's database setting. Use a separate cluster or a database-restricted user; never point the seed connection at production.
 - **Tests:** use a separate disposable test database and keep **RUN_DB_INTEGRATION_TESTS=false** unless that test environment has been checked.
 - **Production and Preview:** configure separate protected environment values and separate database users/databases. Do not copy local/demo credentials into production or commit any environment file.
 - **.env.example** contains placeholders. **.env.local** and real environment files are ignored by Git.
@@ -323,7 +325,7 @@ npm run lint
 npm run build
 ~~~
 
-Only enable database integration tests after verifying that the configured connection uses a separate disposable test database. Never run database tests against production or the demo database.
+Only enable database integration tests after verifying that the configured connection uses a separate disposable test database. Never run database tests against production or the demo seed database.
 
 ## Demo Access
 
@@ -331,7 +333,7 @@ No demo accounts have been verified as provisioned for this submission, so this 
 
 The application has Admin, Staff, and Customer roles. If an evaluator needs signed-in access, the project maintainer must first provision and verify fictional accounts in an isolated demo database, then share access through the course's approved channel. These are application accounts, not MongoDB database users.
 
-An optional demo seed script exists. It is guarded to use the dedicated **banking_management_demo** database, requires **MONGODB_DEMO_URI**, three different private role passwords, and explicit confirmation, and is disabled in production. This README does not claim that the accounts exist, and the script must never be run against production data.
+An optional demo seed script exists. It is guarded to use the dedicated **banking_management_demo** database through **MONGODB_DEMO_URI** and **MONGODB_DEMO_DATABASE**, requires three different private role passwords and explicit confirmation, and is disabled in production. Its configuration is independent of the app's **banking_management** database. This README does not claim that the accounts exist, and the script must never be run against production data.
 
 ## Deployment
 

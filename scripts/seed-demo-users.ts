@@ -34,7 +34,7 @@ async function seedDemoUsers() {
 
   try {
     await mongoose.connect(process.env.MONGODB_DEMO_URI!, {
-      dbName: DEMO_DATABASE,
+      dbName: process.env.MONGODB_DEMO_DATABASE,
       serverSelectionTimeoutMS: 5000,
     });
 

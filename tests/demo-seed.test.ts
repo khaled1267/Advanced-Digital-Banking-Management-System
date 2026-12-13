@@ -4,7 +4,8 @@ import { assertSafeDemoSeedEnvironment, DEMO_DATABASE, DEMO_SEED_CONFIRMATION } 
 
 const safeEnvironment = {
   NODE_ENV: "development",
-  MONGODB_DATABASE: DEMO_DATABASE,
+  MONGODB_DATABASE: "banking_management",
+  MONGODB_DEMO_DATABASE: DEMO_DATABASE,
   DEMO_SEED_CONFIRMATION,
   MONGODB_DEMO_URI: "mongodb://demo.invalid",
   DEMO_ADMIN_PASSWORD: "admin-demo-password",
@@ -12,9 +13,10 @@ const safeEnvironment = {
   DEMO_CUSTOMER_PASSWORD: "customer-demo-password",
 };
 
-test("demo seed requires the explicit demo database, URI, and confirmation", () => {
+test("demo seed requires its separate demo database, URI, and confirmation", () => {
   assert.doesNotThrow(() => assertSafeDemoSeedEnvironment(safeEnvironment));
-  assert.throws(() => assertSafeDemoSeedEnvironment({ ...safeEnvironment, MONGODB_DATABASE: "banking_management" }));
+  assert.throws(() => assertSafeDemoSeedEnvironment({ ...safeEnvironment, MONGODB_DEMO_DATABASE: "banking_management" }));
+  assert.throws(() => assertSafeDemoSeedEnvironment({ ...safeEnvironment, MONGODB_DEMO_DATABASE: undefined }));
   assert.throws(() => assertSafeDemoSeedEnvironment({ ...safeEnvironment, MONGODB_DEMO_URI: undefined }));
   assert.throws(() => assertSafeDemoSeedEnvironment({ ...safeEnvironment, DEMO_SEED_CONFIRMATION: undefined }));
   assert.throws(() => assertSafeDemoSeedEnvironment({ ...safeEnvironment, DEMO_ADMIN_PASSWORD: undefined }));

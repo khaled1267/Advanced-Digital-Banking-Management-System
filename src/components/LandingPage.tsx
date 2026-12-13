@@ -1,28 +1,24 @@
 import Link from "next/link";
 import {
-  ArrowDownLeft, ArrowRight, ArrowUpRight, Banknote,
-  BriefcaseBusiness, Building2, Check, ChevronRight, Clock3, CreditCard,
-  FileDown, FileSpreadsheet, Landmark, LockKeyhole, RefreshCw, ShieldCheck,
-  UsersRound, Wallet, WalletCards,
+  Activity, ArrowDownLeft, ArrowLeftRight, ArrowRight,
+  Banknote, BriefcaseBusiness, Building2, Check, ChevronRight, CircleDollarSign,
+  FileText, HandCoins, Landmark, LockKeyhole, ShieldCheck, UsersRound, WalletCards,
 } from "lucide-react";
-import BankingPreview from "@/components/BankingPreview";
 import LandingNav from "@/components/LandingNav";
 
-const features = [
-  { icon: WalletCards, title: "Account management", description: "Keep your banking accounts and balances organized in one place." },
-  { icon: ArrowUpRight, title: "Fund transfers", description: "Move funds between accounts with validated transfer requests." },
-  { icon: Banknote, title: "Deposit management", description: "Submit deposit requests and follow their progress." },
-  { icon: ArrowDownLeft, title: "Withdrawal management", description: "Request withdrawals and track each request through review." },
-  { icon: BriefcaseBusiness, title: "Loan management", description: "Apply for loans and follow review, approval and repayment details." },
-  { icon: RefreshCw, title: "Transaction history", description: "Review account activity with clear transaction records." },
-  { icon: FileDown, title: "PDF statements", description: "Download account statements as portable PDF documents." },
-  { icon: FileSpreadsheet, title: "CSV statements", description: "Export statement data as CSV for your records." },
+const capabilities = [
+  { icon: WalletCards, title: "Account management", description: "Open and maintain customer accounts with role-aware access and clear account records." },
+  { icon: ArrowLeftRight, title: "Transfers", description: "Review transfer details, validate account limits, and follow ledger activity." },
+  { icon: ArrowDownLeft, title: "Deposits and withdrawals", description: "Submit requests and move them through staff review with visible status." },
+  { icon: HandCoins, title: "Loan workflows", description: "Track applications through review, decisions, disbursement, and repayment." },
+  { icon: Activity, title: "Transaction history", description: "Search account activity and review clear, dated transaction records." },
+  { icon: FileText, title: "Account statements", description: "Review account activity and export statements as PDF or CSV." },
 ];
 
-const roles = [
-  { name: "Customer", icon: UsersRound, label: "CUSTOMER DEMO WORKSPACE", items: ["View sample accounts and activity", "Explore simulated deposit and withdrawal requests", "Review example loan and statement workflows"] },
-  { name: "Staff", icon: BriefcaseBusiness, label: "CUSTOMER OPERATIONS", items: ["Register sample customers and create demo accounts", "Review simulated workflow requests", "Review and forward loan applications"] },
-  { name: "Admin", icon: Building2, label: "PLATFORM OVERSIGHT", items: ["Manage users and accounts", "Review and manage loan applications", "Monitor simulated activity"] },
+const workspaces = [
+  { name: "Customer", icon: UsersRound, description: "A focused view of accounts, balances, requests, transfers, loans, and statements.", items: ["Manage linked accounts", "Submit and track requests", "Review account activity"] },
+  { name: "Staff", icon: BriefcaseBusiness, description: "Tools for customer onboarding and day-to-day operations review.", items: ["Register customers", "Review deposit and withdrawal queues", "Assist with loan applications"] },
+  { name: "Admin", icon: Building2, description: "A broader view of access, accounts, risk, lending, and system activity.", items: ["Manage users and accounts", "Review lending decisions", "Monitor operational activity"] },
 ];
 
 export default function LandingPage() {
@@ -30,57 +26,106 @@ export default function LandingPage() {
     <main className="landing-page" id="home">
       <LandingNav />
 
-      <aside className="landing-demo-notice" aria-label="Educational demo notice">
-        <div className="landing-container">
-          <p className="landing-notice-title">EDUCATIONAL DEMO ONLY —</p>
-          <p>NexaLedger is a software learning project that simulates banking workflows. It is not a real bank, financial institution, or financial service provider. It is not affiliated with or authorized by any real bank. Never enter real banking passwords, card details, PINs, or personal financial information.</p>
+      <div className="landing-disclosure" role="note">
+        <div className="landing-container landing-disclosure-inner">
+          <span className="landing-disclosure-mark"><ShieldCheck size={15} /></span>
+          <p><strong>Banking management software simulator.</strong> NexaLedger is an educational software project, not a bank or financial service. Use fictional information only.</p>
         </div>
-      </aside>
+      </div>
 
-      <section className="landing-hero">
-        <div className="landing-hero-wash" />
-        <div className="landing-container landing-hero-copy">
-          <a className="landing-eyebrow" href="#features"><span><Landmark size={13} /></span> Learn with simulated banking workflows <ChevronRight size={14} /></a>
-          <h1>Learn banking workflows.<br /><span>Explore by simulation.</span></h1>
-          <p>Explore sample accounts, transfers, deposits, withdrawals, loans, and statements in an educational software project. No real money or financial services are involved.</p>
-          <div className="landing-hero-actions">
-            <Link className="landing-button" href="/register">Create a demo account <ArrowUpRight size={17} /></Link>
-            <a className="landing-button-quiet" href="#features">Explore features <ArrowRight size={16} /></a>
+      <section className="landing-hero" aria-labelledby="landing-title">
+        <div className="landing-container landing-hero-grid">
+          <div className="landing-hero-copy">
+            <p className="landing-kicker"><span /> NEXALEDGER BANKING MANAGEMENT SYSTEM</p>
+            <h1 id="landing-title">Banking operations,<br /><span>clearly connected.</span></h1>
+            <p className="landing-hero-description">A role-based system for managing accounts, requests, transfers, lending, and transaction records in one consistent workspace.</p>
+            <div className="landing-hero-actions">
+              <Link className="landing-button" href="/login">Sign in to the system <ArrowRight size={17} /></Link>
+              <Link className="landing-button-secondary" href="/register">Create a customer account <ChevronRight size={17} /></Link>
+            </div>
+            <div className="landing-hero-meta"><span><Check size={15} /> Role-based workspaces</span><span><Check size={15} /> Connected workflows</span><span><Check size={15} /> PDF and CSV statements</span></div>
           </div>
-          <div className="landing-proof"><span className="landing-proof-icon"><Check size={16} /></span><span>Fictional sample data</span><i /> <span>Simulated BDT workflows</span></div>
+
+          <div className="landing-workflow-card" aria-label="Connected banking workflow overview">
+            <div className="landing-workflow-heading">
+              <div><p className="landing-workflow-eyebrow">SYSTEM OVERVIEW</p><h2>One connected workflow</h2></div>
+              <span className="landing-workflow-icon"><Landmark size={19} /></span>
+            </div>
+            <p className="landing-workflow-copy">Customer activity moves through clear operational steps, with access shaped by each user&apos;s role.</p>
+            <div className="landing-flow-list">
+              <div className="landing-flow-step"><span className="landing-flow-icon"><WalletCards size={17} /></span><span><strong>Accounts</strong><small>Customer and account records</small></span><span className="landing-flow-index">01</span></div>
+              <div className="landing-flow-connector" />
+              <div className="landing-flow-step"><span className="landing-flow-icon"><CircleDollarSign size={17} /></span><span><strong>Requests</strong><small>Transfers, deposits, withdrawals</small></span><span className="landing-flow-index">02</span></div>
+              <div className="landing-flow-connector" />
+              <div className="landing-flow-step"><span className="landing-flow-icon"><ShieldCheck size={17} /></span><span><strong>Review</strong><small>Staff and admin decisions</small></span><span className="landing-flow-index">03</span></div>
+              <div className="landing-flow-connector" />
+              <div className="landing-flow-step"><span className="landing-flow-icon"><Activity size={17} /></span><span><strong>Records</strong><small>Transactions and statements</small></span><span className="landing-flow-index">04</span></div>
+            </div>
+            <div className="landing-workflow-foot"><span className="landing-status-dot" /> Internal software simulation <span className="landing-workflow-separator" /> No bank network connected</div>
+          </div>
         </div>
-        <div className="landing-container landing-preview-wrap"><BankingPreview /></div>
-        <div className="landing-hero-orb landing-hero-orb-one" /><div className="landing-hero-orb landing-hero-orb-two" />
+        <div className="landing-hero-gridline" aria-hidden="true" />
       </section>
 
-      <section className="landing-trust-strip" aria-label="Demo details"><div className="landing-container landing-trust-inner"><span><UsersRound size={17} /> Educational project</span><i /><span><Check size={16} /> Simulated requests</span><i /><span><Landmark size={17} /> Fictional BDT examples</span><i /><span><WalletCards size={16} /> No real money</span></div></section>
-
-      <section className="landing-section landing-features" id="features">
+      <section className="landing-capabilities landing-section" id="platform" aria-labelledby="capabilities-title">
         <div className="landing-container">
-          <div className="landing-section-heading"><div><span className="landing-kicker">SIMULATED WORKFLOWS</span><h2>Explore common banking<br className="desktop-only" /> workflows in a demo.</h2></div><p>Educational examples show how account and transaction workflows can be represented in software.</p></div>
-          <div className="landing-feature-grid">{features.map(({ icon: Icon, title, description }, index) => <article className="landing-feature-card" key={title}><span className={`landing-feature-icon tone-${index % 4}`}><Icon size={20} strokeWidth={1.8} /></span><span className="landing-feature-arrow"><ArrowUpRight size={16} /></span><h3>{title}</h3><p>{description}</p></article>)}</div>
+          <div className="landing-section-heading">
+            <div><p className="landing-kicker">BANKING WORKFLOWS</p><h2 id="capabilities-title">The tools teams need<br className="desktop-only" /> to keep work moving.</h2></div>
+            <p>Each screen is connected to the application&apos;s account, request, and transaction workflows.</p>
+          </div>
+          <div className="landing-feature-grid">
+            {capabilities.map(({ icon: Icon, title, description }, index) => (
+              <article className="landing-feature-card" key={title}>
+                <span className={`landing-feature-icon tone-${index % 4}`}><Icon size={20} strokeWidth={1.8} /></span>
+                <h3>{title}</h3><p>{description}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="landing-showcase" id="solutions">
-        <div className="landing-container landing-showcase-grid">
-          <div className="landing-showcase-copy"><span className="landing-kicker">A SOFTWARE DEMONSTRATION</span><h2>Sample data,<br />for learning.</h2><p>Explore fictional account summaries, sample activity, and common workflow screens. No real financial accounts or services are connected.</p><ul><li><Check size={16} /> View fictional account examples</li><li><Check size={16} /> Follow simulated transaction activity</li><li><Check size={16} /> Explore sample statements</li></ul><Link className="landing-text-link" href="/register">Create a demo account <ArrowRight size={16} /></Link></div>
-          <div className="landing-showcase-art"><div className="showcase-glow" /><div className="showcase-mini-card"><div><span className="showcase-mini-icon"><Wallet size={17} /></span><span className="showcase-mini-menu">•••</span></div><small>Sample account balance</small><strong>৳ 248,560<span>.00</span></strong><div className="showcase-mini-bottom"><span>BDT · illustrative</span><span>↗ 8.2%</span></div><svg viewBox="0 0 360 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 54 C24 52 31 37 54 42 S86 51 110 31 S146 43 168 29 S209 33 231 17 S267 35 289 20 S326 14 360 3" fill="none" stroke="currentColor" strokeWidth="2.5" /><path d="M0 54 C24 52 31 37 54 42 S86 51 110 31 S146 43 168 29 S209 33 231 17 S267 35 289 20 S326 14 360 3 V70 H0Z" fill="url(#showcase-fill)" opacity=".17" /><defs><linearGradient id="showcase-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#5C80FF"/><stop offset="1" stopColor="#5C80FF" stopOpacity="0"/></linearGradient></defs></svg></div><div className="showcase-float-chip"><span><ArrowDownLeft size={15} /></span><div><small>Sample money in</small><b>৳ 84,000</b></div><i>+12.4%</i></div><div className="showcase-caption"><span><span /> Illustrative preview</span><small>No real account data</small></div></div>
+      <section className="landing-roles landing-section" id="workspaces" aria-labelledby="roles-title">
+        <div className="landing-container">
+          <div className="landing-section-heading">
+            <div><p className="landing-kicker">THREE ROLE-BASED WORKSPACES</p><h2 id="roles-title">The right view for<br className="desktop-only" /> every responsibility.</h2></div>
+            <p>Authentication and server-side role checks keep each workspace focused on the tasks available to that role.</p>
+          </div>
+          <div className="landing-role-grid">
+            {workspaces.map(({ name, icon: Icon, description, items }) => (
+              <article className="landing-role-card" key={name}>
+                <div className="landing-role-heading"><span><Icon size={19} /></span><span className="landing-role-label">{name.toUpperCase()} WORKSPACE</span></div>
+                <h3>{name}</h3><p className="landing-role-description">{description}</p>
+                <ul>{items.map((item) => <li key={item}><Check size={15} />{item}</li>)}</ul>
+                <Link className="landing-role-link" href="/login">Sign in <ArrowRight size={15} /></Link>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="landing-section landing-how" id="about">
-        <div className="landing-container"><div className="landing-centered-heading"><span className="landing-kicker">LEARN BY EXPLORING</span><h2>Three steps through a simulation.</h2><p>Use fictional test information to explore the software demo.</p></div><div className="landing-step-grid"><article><span className="landing-step-number">01</span><span className="landing-step-icon"><UsersRound size={20} /></span><h3>Create a demo account</h3><p>Register with fictional information for this educational project.</p></article><div className="landing-step-connector" /><article><span className="landing-step-number">02</span><span className="landing-step-icon"><CreditCard size={20} /></span><h3>Explore sample workflows</h3><p>View simulated accounts and submit fictional workflow requests.</p></article><div className="landing-step-connector" /><article><span className="landing-step-number">03</span><span className="landing-step-icon"><Clock3 size={20} /></span><h3>Review sample activity</h3><p>See illustrative transaction history and sample statements.</p></article></div></div>
+      <section className="landing-controls" id="controls" aria-labelledby="controls-title">
+        <div className="landing-container landing-controls-grid">
+          <div><p className="landing-kicker">BUILT FOR CLEAR OPERATIONS</p><h2 id="controls-title">Structured workflows.<br /><span>Visible decisions.</span></h2><p>NexaLedger demonstrates common banking-management software patterns. It is a simulator for learning and evaluation, not a production financial institution.</p><Link className="landing-button-secondary" href="/login">Open the sign-in page <ArrowRight size={16} /></Link></div>
+          <div className="landing-controls-list">
+            <article><span><LockKeyhole size={18} /></span><div><h3>Authenticated sessions</h3><p>Signed-in access is managed through protected application sessions.</p></div></article>
+            <article><span><UsersRound size={18} /></span><div><h3>Role-aware access</h3><p>Customer, Staff, and Admin screens use role checks for access.</p></div></article>
+            <article><span><ShieldCheck size={18} /></span><div><h3>Validated operations</h3><p>Banking requests are checked by server-side validation and workflow rules.</p></div></article>
+            <article><span><Banknote size={18} /></span><div><h3>Simulation only</h3><p>No real deposits, payments, banking network, or financial services are connected.</p></div></article>
+          </div>
+        </div>
       </section>
 
-      <section className="landing-section landing-roles" aria-labelledby="roles-title"><div className="landing-container"><div className="landing-section-heading"><div><span className="landing-kicker">SIMULATED WORKSPACES</span><h2 id="roles-title">Explore simulated workflows<br className="desktop-only" /> for different roles.</h2></div><p>Each demo workspace shows sample tasks and role-based access in this educational project.</p></div><div className="landing-role-grid">{roles.map(({ name, icon: Icon, label, items }) => <article className="landing-role-card" key={name}><div className="landing-role-heading"><span><Icon size={19} /></span><span className="landing-role-label">{label}</span></div><h3>{name}</h3><ul>{items.map((item) => <li key={item}><Check size={15} />{item}</li>)}</ul></article>)}</div></div></section>
-
-      <section className="landing-security" id="security"><div className="landing-container landing-security-grid"><div><span className="landing-kicker">APPLICATION SECURITY (DEMO)</span><h2>Software controls<br /><span>for this simulator.</span></h2><p>This project demonstrates application controls such as authenticated sessions, role checks, and server-side input validation. These do not make it a real banking service.</p><Link className="landing-security-link" href="/login">Sign in to the demo <ArrowRight size={16} /></Link></div><div className="landing-security-list"><article><span><LockKeyhole size={19} /></span><div><h3>HTTP-only session cookie</h3><p>The demo stores its application session token in an HTTP-only cookie.</p></div></article><article><span><UsersRound size={19} /></span><div><h3>Role-based access</h3><p>Demo pages and operations check the signed-in user&apos;s application role.</p></div></article><article><span><ShieldCheck size={19} /></span><div><h3>Server-side validation</h3><p>Demo requests are checked against application validation rules.</p></div></article></div></div></section>
-
-      <section className="landing-cta"><div className="landing-container landing-cta-inner"><div><span>NEXALEDGER BANKING SIMULATOR</span><h2>Explore a banking<br />software demo.</h2><p>Learn about simulated account and transaction workflows.</p></div><Link className="landing-button landing-button-light" href="/register">Create a demo account <ArrowUpRight size={17} /></Link><div className="landing-cta-decoration" /></div></section>
-
-      <footer className="landing-footer"><div className="landing-container"><div className="landing-footer-main"><div className="landing-footer-brand"><Link className="landing-brand" href="/" aria-label="NexaLedger Banking Simulator home"><span className="landing-brand-mark"><Landmark size={19} /></span><span>NexaLedger<span className="landing-brand-dot">.</span></span></Link><p>An educational software project demonstrating simulated banking workflows.</p></div><div className="landing-footer-column"><h3>Explore</h3><a href="#features">Features</a><a href="#solutions">Solutions</a><a href="#security">Security</a><a href="#about">About</a></div><div className="landing-footer-column"><h3>Demo workflows</h3><a href="#features">Sample accounts & transfers</a><a href="#features">Simulated deposits & withdrawals</a><a href="#features">Sample loans & transactions</a><a href="#features">Illustrative statements</a></div><div className="landing-footer-column"><h3>Demo account</h3><Link href="/login">Log in</Link><Link href="/register">Create a demo account</Link></div></div><div className="landing-footer-bottom"><span>© {new Date().getFullYear()} NexaLedger Banking Simulator.</span> <div className="text-2xl font-bold ">Developed by Khaled Mahmud</div><span>NexaLedger Banking Simulator — Educational software project. Not a real bank or financial institution. Not affiliated with any real bank.</span></div></div></footer>
+      <footer className="landing-footer">
+        <div className="landing-container">
+          <div className="landing-footer-main">
+            <div className="landing-footer-brand"><Link className="landing-brand" href="/" aria-label="NexaLedger home"><span className="landing-brand-mark"><Landmark size={19} /></span><span>NexaLedger<span className="landing-brand-dot">.</span></span></Link><p>Banking management software simulator for educational use.</p></div>
+            <div className="landing-footer-column"><h3>System</h3><a href="#platform">Workflows</a><a href="#workspaces">Workspaces</a><a href="#controls">System controls</a></div>
+            <div className="landing-footer-column"><h3>Workflows</h3><Link href="/login">Accounts and transactions</Link><Link href="/login">Deposits and withdrawals</Link><Link href="/login">Transfers and loans</Link><Link href="/login">Statements</Link></div>
+            <div className="landing-footer-column"><h3>Access</h3><Link href="/login">Sign in</Link><Link href="/register">Create a customer account</Link></div>
+          </div>
+          <div className="landing-footer-bottom"><span>© {new Date().getFullYear()} NexaLedger</span><span>Educational software simulator. Not a real bank or financial service.</span></div>
+        </div>
+      </footer>
     </main>
   );
 }
-// khaled mahmud
