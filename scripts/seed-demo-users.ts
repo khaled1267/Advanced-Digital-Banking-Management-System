@@ -31,7 +31,7 @@ async function seedDemoUsers() {
     process.env.DEMO_CUSTOMER_PASSWORD!,
   ];
   const usersToSeed = demoUsers.map((user, index) => ({ ...user, password: passwords[index] }));
-
+// 
   try {
     await mongoose.connect(process.env.MONGODB_DEMO_URI!, {
       dbName: process.env.MONGODB_DEMO_DATABASE,
