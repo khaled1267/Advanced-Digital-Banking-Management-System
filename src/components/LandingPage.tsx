@@ -1,131 +1,491 @@
 import Link from "next/link";
 import {
-  Activity, ArrowDownLeft, ArrowLeftRight, ArrowRight,
-  Banknote, BriefcaseBusiness, Building2, Check, ChevronRight, CircleDollarSign,
-  FileText, HandCoins, Landmark, LockKeyhole, ShieldCheck, UsersRound, WalletCards,
+  Activity,
+  ArrowLeftRight,
+  ArrowRight,
+  BarChart3,
+  BriefcaseBusiness,
+  Building2,
+  Check,
+  Compass,
+  FileSpreadsheet,
+  HandCoins,
+  Landmark,
+  Layers,
+  LockKeyhole,
+  ShieldCheck,
+  UserCheck,
+  Users,
+  WalletCards,
 } from "lucide-react";
 import LandingNav from "@/components/LandingNav";
+import HeroSceneLoader from "@/components/landing/HeroSceneLoader";
+import ScrollReveal from "@/components/landing/ScrollReveal";
+import "@/components/landing/landing.css";
 
-const capabilities = [
-  { icon: WalletCards, title: "Account management", description: "Open and maintain customer accounts with role-aware access and clear account records." },
-  { icon: ArrowLeftRight, title: "Transfers", description: "Review transfer details, validate account limits, and follow ledger activity." },
-  { icon: ArrowDownLeft, title: "Deposits and withdrawals", description: "Submit requests and move them through staff review with visible status." },
-  { icon: HandCoins, title: "Loan workflows", description: "Track applications through review, decisions, disbursement, and repayment." },
-  { icon: Activity, title: "Transaction history", description: "Search account activity and review clear, dated transaction records." },
-  { icon: FileText, title: "Account statements", description: "Review account activity and export statements as PDF or CSV." },
-];
+const highlights = [
+  {
+    icon: WalletCards,
+    title: "Account Management",
+    subtitle: "Structured customer & account records",
+  },
+  {
+    icon: ArrowLeftRight,
+    title: "Transaction Workflows",
+    subtitle: "Deposits, withdrawals & transfers",
+  },
+  {
+    icon: HandCoins,
+    title: "Loan Management",
+    subtitle: "Applications, review & repayments",
+  },
+  {
+    icon: BarChart3,
+    title: "Reporting & Analytics",
+    subtitle: "Statements & activity dashboards",
+  },
+] as const;
 
-const workspaces = [
-  { name: "Customer", icon: UsersRound, description: "A focused view of accounts, balances, requests, transfers, loans, and statements.", items: ["Manage linked accounts", "Submit and track requests", "Review account activity"] },
-  { name: "Staff", icon: BriefcaseBusiness, description: "Tools for customer onboarding and day-to-day operations review.", items: ["Register customers", "Review deposit and withdrawal queues", "Assist with loan applications"] },
-  { name: "Admin", icon: Building2, description: "A broader view of access, accounts, risk, lending, and system activity.", items: ["Manage users and accounts", "Review lending decisions", "Monitor operational activity"] },
-];
+const features = [
+  {
+    icon: WalletCards,
+    title: "Account Management",
+    description:
+      "Manage customer accounts and organize account-related information.",
+  },
+  {
+    icon: ArrowLeftRight,
+    title: "Transaction Management",
+    description:
+      "Handle deposits, withdrawals, transfers and transaction review workflows.",
+  },
+  {
+    icon: HandCoins,
+    title: "Loan Management",
+    description:
+      "Organize loan applications, review processes and repayment schedules.",
+  },
+  {
+    icon: Users,
+    title: "User & Role Management",
+    description:
+      "Support different operational roles with dedicated workspaces.",
+  },
+  {
+    icon: FileSpreadsheet,
+    title: "Statements & Reports",
+    description:
+      "View transaction records and generate structured reports.",
+  },
+  {
+    icon: BarChart3,
+    title: "Analytics Dashboard",
+    description:
+      "Understand operational activity through organized dashboard visualizations.",
+  },
+] as const;
+
+const steps = [
+  {
+    number: "01",
+    icon: LockKeyhole,
+    title: "Access Your Workspace",
+    description:
+      "Sign in through the existing authentication system and access your assigned workspace.",
+  },
+  {
+    number: "02",
+    icon: Layers,
+    title: "Manage Banking Activities",
+    description:
+      "Work with the account, transaction, loan and operational tools available to your role.",
+  },
+  {
+    number: "03",
+    icon: Compass,
+    title: "Review and Understand",
+    description:
+      "Explore records, statements and dashboard insights.",
+  },
+] as const;
+
+const roles = [
+  {
+    name: "ADMIN",
+    title: "Admin",
+    icon: Building2,
+    description:
+      "Manage users, oversee operations and configure administrative workflows.",
+    items: [
+      "User management & customer verification",
+      "Risk oversight & suspicious transaction review",
+      "Account, deposit, withdrawal & loan decisions",
+    ],
+  },
+  {
+    name: "STAFF",
+    title: "Staff",
+    icon: BriefcaseBusiness,
+    description:
+      "Review operational activities and handle assigned banking workflows.",
+    items: [
+      "Customer registration & onboarding checks",
+      "Deposit and withdrawal review queues",
+      "Loan assistance & transaction records",
+    ],
+  },
+  {
+    name: "CUSTOMER",
+    title: "Customer",
+    icon: UserCheck,
+    description:
+      "Access personal account information and available banking services.",
+    items: [
+      "Linked accounts, balances & transaction history",
+      "Transfers, deposits & withdrawal requests",
+      "Loan tracking & PDF/CSV statement exports",
+    ],
+  },
+] as const;
 
 export default function LandingPage() {
   return (
-    <main className="landing-page" id="home">
+    <div className="nl-landing" id="home">
       <LandingNav />
 
-      <div className="landing-disclosure" role="note">
-        <div className="landing-container landing-disclosure-inner">
-          <span className="landing-disclosure-mark"><ShieldCheck size={15} /></span>
-          <p><strong>Banking management software simulator.</strong> NexaLedger is an educational software project, not a bank or financial service. Use fictional information only.</p>
-        </div>
-      </div>
+      <main>
+        {/* Hero Section */}
+        <section className="nl-hero" aria-labelledby="nl-hero-heading">
+          <div className="nl-hero-bg-grid" aria-hidden="true" />
+          <div className="nl-hero-ambient nl-hero-ambient-blue" aria-hidden="true" />
+          <div className="nl-hero-ambient nl-hero-ambient-cyan" aria-hidden="true" />
 
-      <section className="landing-hero" aria-labelledby="landing-title">
-        <div className="landing-container landing-hero-grid">
-          <div className="landing-hero-copy">
-            <p className="landing-kicker"><span /> NEXALEDGER BANKING MANAGEMENT SYSTEM</p>
-            <h1 id="landing-title">Banking operations,<br /><span>clearly connected.</span></h1>
-            <p className="landing-hero-description">A role-based system for managing accounts, requests, transfers, lending, and transaction records in one consistent workspace.</p>
-            <div className="landing-hero-actions">
-              <Link className="landing-button" href="/login">Sign in to the system <ArrowRight size={17} /></Link>
-              <Link className="landing-button-secondary" href="/register">Create a customer account <ChevronRight size={17} /></Link>
-            </div>
-            <div className="landing-hero-meta"><span><Check size={15} /> Role-based workspaces</span><span><Check size={15} /> Connected workflows</span><span><Check size={15} /> PDF and CSV statements</span></div>
-          </div>
+          <div className="nl-container nl-hero-grid">
+            <div className="nl-hero-copy">
+              <div className="nl-hero-badge nl-enter-1">
+                <span className="nl-hero-badge-dot" aria-hidden="true" />
+                NEXT-GENERATION BANKING MANAGEMENT
+              </div>
 
-          <div className="landing-workflow-card" aria-label="Connected banking workflow overview">
-            <div className="landing-workflow-heading">
-              <div><p className="landing-workflow-eyebrow">SYSTEM OVERVIEW</p><h2>One connected workflow</h2></div>
-              <span className="landing-workflow-icon"><Landmark size={19} /></span>
-            </div>
-            <p className="landing-workflow-copy">Customer activity moves through clear operational steps, with access shaped by each user&apos;s role.</p>
-            <div className="landing-flow-list">
-              <div className="landing-flow-step"><span className="landing-flow-icon"><WalletCards size={17} /></span><span><strong>Accounts</strong><small>Customer and account records</small></span><span className="landing-flow-index">01</span></div>
-              <div className="landing-flow-connector" />
-              <div className="landing-flow-step"><span className="landing-flow-icon"><CircleDollarSign size={17} /></span><span><strong>Requests</strong><small>Transfers, deposits, withdrawals</small></span><span className="landing-flow-index">02</span></div>
-              <div className="landing-flow-connector" />
-              <div className="landing-flow-step"><span className="landing-flow-icon"><ShieldCheck size={17} /></span><span><strong>Review</strong><small>Staff and admin decisions</small></span><span className="landing-flow-index">03</span></div>
-              <div className="landing-flow-connector" />
-              <div className="landing-flow-step"><span className="landing-flow-icon"><Activity size={17} /></span><span><strong>Records</strong><small>Transactions and statements</small></span><span className="landing-flow-index">04</span></div>
-            </div>
-            <div className="landing-workflow-foot"><span className="landing-status-dot" /> Internal software simulation <span className="landing-workflow-separator" /> No bank network connected</div>
-          </div>
-        </div>
-        <div className="landing-hero-gridline" aria-hidden="true" />
-      </section>
+              <h1 id="nl-hero-heading" className="nl-hero-title nl-enter-2">
+                Banking Management,
+                <br />
+                <span className="nl-hero-title-accent">Reimagined.</span>
+              </h1>
 
-      <section className="landing-capabilities landing-section" id="platform" aria-labelledby="capabilities-title">
-        <div className="landing-container">
-          <div className="landing-section-heading">
-            <div><p className="landing-kicker">BANKING WORKFLOWS</p><h2 id="capabilities-title">The tools teams need<br className="desktop-only" /> to keep work moving.</h2></div>
-            <p>Each screen is connected to the application&apos;s account, request, and transaction workflows.</p>
+              <p className="nl-hero-description nl-enter-3">
+                One powerful platform to manage accounts, transactions, loans
+                and banking operations with clarity, control and confidence.
+              </p>
+
+              <div className="nl-hero-actions nl-enter-4">
+                <a className="nl-btn-primary" href="#features">
+                  Explore Platform <ArrowRight size={16} aria-hidden="true" />
+                </a>
+                <Link className="nl-btn-secondary" href="/login">
+                  Sign In
+                </Link>
+              </div>
+
+              <p className="nl-hero-supporting nl-enter-5">
+                Built for learning, managing and understanding modern banking
+                workflows.
+              </p>
+            </div>
+
+            <div className="nl-hero-visual">
+              <HeroSceneLoader />
+            </div>
           </div>
-          <div className="landing-feature-grid">
-            {capabilities.map(({ icon: Icon, title, description }, index) => (
-              <article className="landing-feature-card" key={title}>
-                <span className={`landing-feature-icon tone-${index % 4}`}><Icon size={20} strokeWidth={1.8} /></span>
-                <h3>{title}</h3><p>{description}</p>
-              </article>
+        </section>
+
+        {/* Product Highlights */}
+        <section className="nl-highlights" aria-label="Platform highlights">
+          <div className="nl-container nl-highlights-grid">
+            {highlights.map(({ icon: Icon, title, subtitle }) => (
+              <div className="nl-highlight-card" key={title}>
+                <span className="nl-highlight-icon" aria-hidden="true">
+                  <Icon size={19} strokeWidth={1.85} />
+                </span>
+                <div>
+                  <h2>{title}</h2>
+                  <p>{subtitle}</p>
+                </div>
+              </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="landing-roles landing-section" id="workspaces" aria-labelledby="roles-title">
-        <div className="landing-container">
-          <div className="landing-section-heading">
-            <div><p className="landing-kicker">THREE ROLE-BASED WORKSPACES</p><h2 id="roles-title">The right view for<br className="desktop-only" /> every responsibility.</h2></div>
-            <p>Authentication and server-side role checks keep each workspace focused on the tasks available to that role.</p>
-          </div>
-          <div className="landing-role-grid">
-            {workspaces.map(({ name, icon: Icon, description, items }) => (
-              <article className="landing-role-card" key={name}>
-                <div className="landing-role-heading"><span><Icon size={19} /></span><span className="landing-role-label">{name.toUpperCase()} WORKSPACE</span></div>
-                <h3>{name}</h3><p className="landing-role-description">{description}</p>
-                <ul>{items.map((item) => <li key={item}><Check size={15} />{item}</li>)}</ul>
-                <Link className="landing-role-link" href="/login">Sign in <ArrowRight size={15} /></Link>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+        {/* Features Section */}
+        <section
+          className="nl-section"
+          id="features"
+          aria-labelledby="nl-features-title"
+        >
+          <div className="nl-container">
+            <ScrollReveal>
+              <div className="nl-section-head">
+                <span className="nl-kicker">PLATFORM CAPABILITIES</span>
+                <h2 id="nl-features-title" className="nl-section-title">
+                  Everything You Need to Manage Banking Operations
+                </h2>
+                <p className="nl-section-desc">
+                  A unified platform designed to organize essential banking
+                  workflows in one place.
+                </p>
+              </div>
+            </ScrollReveal>
 
-      <section className="landing-controls" id="controls" aria-labelledby="controls-title">
-        <div className="landing-container landing-controls-grid">
-          <div><p className="landing-kicker">BUILT FOR CLEAR OPERATIONS</p><h2 id="controls-title">Structured workflows.<br /><span>Visible decisions.</span></h2><p>NexaLedger demonstrates common banking-management software patterns. It is a simulator for learning and evaluation, not a production financial institution.</p><Link className="landing-button-secondary" href="/login">Open the sign-in page <ArrowRight size={16} /></Link></div>
-          <div className="landing-controls-list">
-            <article><span><LockKeyhole size={18} /></span><div><h3>Authenticated sessions</h3><p>Signed-in access is managed through protected application sessions.</p></div></article>
-            <article><span><UsersRound size={18} /></span><div><h3>Role-aware access</h3><p>Customer, Staff, and Admin screens use role checks for access.</p></div></article>
-            <article><span><ShieldCheck size={18} /></span><div><h3>Validated operations</h3><p>Banking requests are checked by server-side validation and workflow rules.</p></div></article>
-            <article><span><Banknote size={18} /></span><div><h3>Simulation only</h3><p>No real deposits, payments, banking network, or financial services are connected.</p></div></article>
+            <div className="nl-features-grid">
+              {features.map(({ icon: Icon, title, description }, index) => (
+                <ScrollReveal key={title} delayMs={index * 60}>
+                  <article className="nl-feature-card">
+                    <span className="nl-feature-icon" aria-hidden="true">
+                      <Icon size={22} strokeWidth={1.85} />
+                    </span>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                  </article>
+                </ScrollReveal>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <footer className="landing-footer">
-        <div className="landing-container">
-          <div className="landing-footer-main">
-            <div className="landing-footer-brand"><Link className="landing-brand" href="/" aria-label="NexaLedger home"><span className="landing-brand-mark"><Landmark size={19} /></span><span>NexaLedger<span className="landing-brand-dot">.</span></span></Link><p>Banking management software simulator for educational use.</p></div>
-            <div className="landing-footer-column"><h3>System</h3><a href="#platform">Workflows</a><a href="#workspaces">Workspaces</a><a href="#controls">System controls</a></div>
-            <div className="landing-footer-column"><h3>Workflows</h3><Link href="/login">Accounts and transactions</Link><Link href="/login">Deposits and withdrawals</Link><Link href="/login">Transfers and loans</Link><Link href="/login">Statements</Link></div>
-            <div className="landing-footer-column"><h3>Access</h3><Link href="/login">Sign in</Link><Link href="/register">Create a customer account</Link></div>
+        {/* How It Works Section */}
+        <section
+          className="nl-section nl-section-alt"
+          id="how-it-works"
+          aria-labelledby="nl-how-title"
+        >
+          <div className="nl-container">
+            <ScrollReveal>
+              <div className="nl-section-head is-centered">
+                <span className="nl-kicker">WORKFLOW PROCESS</span>
+                <h2 id="nl-how-title" className="nl-section-title">
+                  Simple Workflows. Better Control.
+                </h2>
+              </div>
+            </ScrollReveal>
+
+            <div className="nl-steps-wrap">
+              <div className="nl-steps-line" aria-hidden="true" />
+              {steps.map(({ number, icon: Icon, title, description }, index) => (
+                <ScrollReveal key={number} delayMs={index * 80}>
+                  <article className="nl-step-card">
+                    <div className="nl-step-top">
+                      <span className="nl-step-number">{number}</span>
+                      <span className="nl-step-icon" aria-hidden="true">
+                        <Icon size={20} strokeWidth={1.85} />
+                      </span>
+                    </div>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                  </article>
+                </ScrollReveal>
+              ))}
+            </div>
           </div>
-          <div className="landing-footer-bottom"><span>© {new Date().getFullYear()} NexaLedger</span><span>Educational software simulator. Not a real bank or financial service.</span></div>
+        </section>
+
+        {/* User Roles Section */}
+        <section
+          className="nl-section"
+          id="roles"
+          aria-labelledby="nl-roles-title"
+        >
+          <div className="nl-container">
+            <ScrollReveal>
+              <div className="nl-section-head">
+                <span className="nl-kicker">ROLE-BASED WORKSPACES</span>
+                <h2 id="nl-roles-title" className="nl-section-title">
+                  One Platform. Dedicated Workspaces.
+                </h2>
+              </div>
+            </ScrollReveal>
+
+            <div className="nl-roles-grid">
+              {roles.map(({ name, title, icon: Icon, description, items }, index) => (
+                <ScrollReveal key={name} delayMs={index * 80}>
+                  <article className="nl-role-card">
+                    <div className="nl-role-head">
+                      <span className="nl-role-icon" aria-hidden="true">
+                        <Icon size={20} strokeWidth={1.85} />
+                      </span>
+                      <span className="nl-role-badge">{name}</span>
+                    </div>
+                    <h3>{title}</h3>
+                    <p className="nl-role-desc">{description}</p>
+                    <ul className="nl-role-list">
+                      {items.map((item) => (
+                        <li key={item}>
+                          <Check size={15} aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                </ScrollReveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* About / Product Information Section */}
+        <section
+          className="nl-section nl-about"
+          id="about"
+          aria-labelledby="nl-about-title"
+        >
+          <div className="nl-container nl-about-grid">
+            <ScrollReveal>
+              <div className="nl-about-copy">
+                <span className="nl-kicker">ABOUT NEXALEDGER</span>
+                <h2 id="nl-about-title" className="nl-section-title">
+                  Designed to Make Banking Workflows Easier to Understand.
+                </h2>
+                <p className="nl-section-desc">
+                  NexaLedger is an educational banking management simulator built
+                  to demonstrate how modern banking software organizes accounts,
+                  transactions, loan workflows and operational responsibilities.
+                </p>
+                <div className="nl-about-note">
+                  <ShieldCheck size={17} aria-hidden="true" />
+                  <span>
+                    Educational software simulator — not a real financial
+                    institution or licensed bank.
+                  </span>
+                </div>
+              </div>
+            </ScrollReveal>
+
+            <ScrollReveal delayMs={100}>
+              <div className="nl-about-panel">
+                <article className="nl-about-item">
+                  <span className="nl-about-item-icon" aria-hidden="true">
+                    <LockKeyhole size={18} />
+                  </span>
+                  <div>
+                    <h3>Authenticated Sessions &amp; Role Checks</h3>
+                    <p>
+                      Protected sign-in and server-side role checks keep Customer,
+                      Staff, and Admin workspaces cleanly separated.
+                    </p>
+                  </div>
+                </article>
+                <article className="nl-about-item">
+                  <span className="nl-about-item-icon" aria-hidden="true">
+                    <Activity size={18} />
+                  </span>
+                  <div>
+                    <h3>Structured Operation Flows</h3>
+                    <p>
+                      Deposits, withdrawals, transfers, and loan requests follow
+                      clear validation rules and visible status transitions.
+                    </p>
+                  </div>
+                </article>
+                <article className="nl-about-item">
+                  <span className="nl-about-item-icon" aria-hidden="true">
+                    <FileSpreadsheet size={18} />
+                  </span>
+                  <div>
+                    <h3>Statements &amp; Operational Insights</h3>
+                    <p>
+                      Review dated ledger history, explore dashboard charts, and
+                      export structured statements in PDF or CSV format.
+                    </p>
+                  </div>
+                </article>
+              </div>
+            </ScrollReveal>
+          </div>
+        </section>
+
+        {/* Call to Action Section */}
+        <section className="nl-cta-section" aria-labelledby="nl-cta-title">
+          <div className="nl-container">
+            <ScrollReveal>
+              <div className="nl-cta-card">
+                <div className="nl-cta-copy">
+                  <span className="nl-kicker">READY TO EXPLORE</span>
+                  <h2 id="nl-cta-title">
+                    Explore a Smarter Way to Manage Banking Workflows.
+                  </h2>
+                  <p>
+                    Experience an organized banking management environment
+                    designed for learning and practical workflow exploration.
+                  </p>
+                </div>
+
+                <div className="nl-cta-actions">
+                  <Link className="nl-btn-primary" href="/register">
+                    Get Started <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                  <Link className="nl-btn-secondary" href="/login">
+                    Sign In
+                  </Link>
+                </div>
+              </div>
+            </ScrollReveal>
+          </div>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="nl-footer">
+        <div className="nl-container">
+          <div className="nl-footer-top">
+            <div className="nl-footer-brand">
+              <Link
+                className="nl-brand"
+                href="/"
+                aria-label="NexaLedger home"
+              >
+                <span className="nl-brand-mark" aria-hidden="true">
+                  <Landmark size={18} strokeWidth={2.2} />
+                </span>
+                <span className="nl-brand-name">
+                  NexaLedger<span className="nl-brand-dot">.</span>
+                </span>
+              </Link>
+              <p>
+                Educational banking management simulator demonstrating modern
+                account, transaction, loan, and reporting workflows.
+              </p>
+            </div>
+
+            <div className="nl-footer-col">
+              <h3>Navigation</h3>
+              <div className="nl-footer-links">
+                <a href="#home">Home</a>
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#about">About</a>
+              </div>
+            </div>
+
+            <div className="nl-footer-col">
+              <h3>Access</h3>
+              <div className="nl-footer-links">
+                <Link href="/login">Sign In</Link>
+                <Link href="/register">Get Started</Link>
+              </div>
+            </div>
+          </div>
+
+          <div className="nl-footer-disclaimer" role="note">
+            NexaLedger is an educational banking management simulator. It is not
+            a real bank or financial institution. Do not enter real banking
+            credentials or sensitive financial information.
+          </div>
+
+          <div className="nl-footer-bottom">
+            <span>© {new Date().getFullYear()} NexaLedger. All rights reserved.</span>
+            <span>Educational Banking Management Simulator</span>
+          </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }
