@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Script from "next/script";
+import { ToastProvider } from "@/components/ToastProvider";
 import { SITE_ORIGIN } from "@/lib/site";
 import { StoreProvider } from "@/store/StoreProvider";
 import "./globals.css";
@@ -23,9 +24,12 @@ export default async function RootLayout({
   return (
     <html lang="en" data-theme="dark" data-landing-theme="dark" suppressHydrationWarning>
       <body>
-        <StoreProvider>{children}</StoreProvider>
+        <StoreProvider>
+          {children}
+          <ToastProvider />
+        </StoreProvider>
         <Script id="northstar-dashboard-theme-init" nonce={nonce} strategy="beforeInteractive">
-          {'(function(){try{var t=localStorage.getItem("northstar-dashboard-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()'}
+          {'(function(){try{var s=localStorage.getItem("northstar-dashboard-theme");var t=s==="light"||s==="dark"?s:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");var r=document.documentElement;r.setAttribute("data-theme",t);r.setAttribute("data-landing-theme",t);r.style.colorScheme=t;}catch(e){}})()'}
         </Script>
       </body>
     </html>

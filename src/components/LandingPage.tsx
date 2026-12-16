@@ -10,7 +10,6 @@ import {
   Compass,
   FileSpreadsheet,
   HandCoins,
-  Landmark,
   Layers,
   LockKeyhole,
   ShieldCheck,
@@ -19,7 +18,9 @@ import {
   WalletCards,
 } from "lucide-react";
 import LandingNav from "@/components/LandingNav";
+import BackgroundEffects from "@/components/landing/BackgroundEffects";
 import HeroSceneLoader from "@/components/landing/HeroSceneLoader";
+import LandingFooter from "@/components/landing/LandingFooter";
 import ScrollReveal from "@/components/landing/ScrollReveal";
 import "@/components/landing/landing.css";
 
@@ -151,15 +152,12 @@ const roles = [
 export default function LandingPage() {
   return (
     <div className="nl-landing" id="home">
+      <BackgroundEffects />
       <LandingNav />
 
       <main>
         {/* Hero Section */}
         <section className="nl-hero" aria-labelledby="nl-hero-heading">
-          <div className="nl-hero-bg-grid" aria-hidden="true" />
-          <div className="nl-hero-ambient nl-hero-ambient-blue" aria-hidden="true" />
-          <div className="nl-hero-ambient nl-hero-ambient-cyan" aria-hidden="true" />
-
           <div className="nl-container nl-hero-grid">
             <div className="nl-hero-copy">
               <div className="nl-hero-badge nl-enter-1">
@@ -433,59 +431,7 @@ export default function LandingPage() {
       </main>
 
       {/* Footer */}
-      <footer className="nl-footer">
-        <div className="nl-container">
-          <div className="nl-footer-top">
-            <div className="nl-footer-brand">
-              <Link
-                className="nl-brand"
-                href="/"
-                aria-label="NexaLedger home"
-              >
-                <span className="nl-brand-mark" aria-hidden="true">
-                  <Landmark size={18} strokeWidth={2.2} />
-                </span>
-                <span className="nl-brand-name">
-                  NexaLedger<span className="nl-brand-dot">.</span>
-                </span>
-              </Link>
-              <p>
-                Educational banking management simulator demonstrating modern
-                account, transaction, loan, and reporting workflows.
-              </p>
-            </div>
-
-            <div className="nl-footer-col">
-              <h3>Navigation</h3>
-              <div className="nl-footer-links">
-                <a href="#home">Home</a>
-                <a href="#features">Features</a>
-                <a href="#how-it-works">How It Works</a>
-                <a href="#about">About</a>
-              </div>
-            </div>
-
-            <div className="nl-footer-col">
-              <h3>Access</h3>
-              <div className="nl-footer-links">
-                <Link href="/login">Sign In</Link>
-                <Link href="/register">Get Started</Link>
-              </div>
-            </div>
-          </div>
-
-          <div className="nl-footer-disclaimer" role="note">
-            NexaLedger is an educational banking management simulator. It is not
-            a real bank or financial institution. Do not enter real banking
-            credentials or sensitive financial information.
-          </div>
-
-          <div className="nl-footer-bottom">
-            <span>© {new Date().getFullYear()} NexaLedger. All rights reserved.</span>
-            <span>Educational Banking Management Simulator</span>
-          </div>
-        </div>
-      </footer>
+      <LandingFooter />
     </div>
   );
 }

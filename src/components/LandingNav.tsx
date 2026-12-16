@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Landmark, Menu, X } from "lucide-react";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const NAV_LINKS = [
   { label: "Home", href: "#home" },
@@ -68,6 +69,7 @@ export default function LandingNav() {
         </div>
 
         <div className="nl-nav-actions">
+          <ThemeToggle />
           <Link className="nl-btn-ghost" href="/login">
             Sign In
           </Link>
@@ -76,16 +78,19 @@ export default function LandingNav() {
           </Link>
         </div>
 
-        <button
-          type="button"
-          className="nl-menu-toggle"
-          aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={open}
-          aria-controls="nl-mobile-menu"
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-        </button>
+        <div className="nl-nav-mobile-controls">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="nl-menu-toggle"
+            aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={open}
+            aria-controls="nl-mobile-menu"
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          </button>
+        </div>
       </nav>
 
       <div

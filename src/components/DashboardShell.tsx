@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useDispatch } from "react-redux";
-import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { toast } from "sonner";
 import {
   Activity,
   AlertTriangle,
@@ -32,6 +33,7 @@ import { DashboardOverview } from "@/components/DashboardOverview";
 import { NotificationBell } from "@/components/NotificationBell";
 import { useCurrentUserQuery, useLogoutMutation } from "@/store/authApi";
 import { baseApi } from "@/store/api";
+import { toggleAppTheme, useAppTheme } from "@/lib/theme";
 import type { AppDispatch } from "@/store/store";
 
 export type DashboardRole = "admin" | "staff" | "customer";
@@ -40,15 +42,6 @@ type NavItem = {
   icon: ComponentType<{ size?: number }>;
   href?: string;
 };
-type DashboardTheme = "dark" | "light";
-
-function getThemeSnapshot(): DashboardTheme {
-  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
-}
-
-function getServerThemeSnapshot(): DashboardTheme {
-  return "dark";
-}
 
 function UserAvatar({ name, imageUrl, className }: { name: string; imageUrl?: string | null; className: string }) {
   const initials = name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
@@ -58,16 +51,6 @@ function UserAvatar({ name, imageUrl, className }: { name: string; imageUrl?: st
     className={`${className} ${imageUrl ? "bg-cover bg-center" : ""}`}
     style={imageUrl ? { backgroundImage: `url("${imageUrl}")` } : undefined}
   >{imageUrl ? null : initials}</div>;
-}
-
-function subscribeToTheme(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  window.addEventListener("storage", onChange);
-  return () => {
-    observer.disconnect();
-    window.removeEventListener("storage", onChange);
-  };
 }
 
 const roleContent: Record<DashboardRole, { workspace: string; title: string; nav: NavItem[] }> = {
@@ -130,7 +113,7 @@ export function DashboardShell({ role, children }: { role: DashboardRole; childr
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [logoutError, setLogoutError] = useState("");
-  const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
+  const theme = useAppTheme();
   const previousPath = useRef(pathname);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileCloseButtonRef = useRef<HTMLButtonElement>(null);
@@ -213,20 +196,17 @@ export function DashboardShell({ role, children }: { role: DashboardRole; childr
     try {
       await logout().unwrap();
       dispatch(baseApi.util.resetApiState());
+      toast.success("Signed out successfully.");
       router.replace("/login");
     } catch {
-      setLogoutError("Could not log out. Please try again.");
+      const message = "Could not log out. Please try again.";
+      setLogoutError(message);
+      toast.error(message);
     }
   }
 
   function toggleTheme() {
-    const nextTheme = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = nextTheme;
-    try {
-      window.localStorage.setItem("northstar-dashboard-theme", nextTheme);
-    } catch {
-      // The in-session theme still changes when storage is unavailable.
-    }
+    toggleAppTheme(theme);
   }
 
   return (
