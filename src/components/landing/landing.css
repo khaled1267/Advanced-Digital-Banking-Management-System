@@ -1604,6 +1604,58 @@ html[data-theme="light"] .nl-landing .nl-cta-card {
   box-shadow: 0 22px 54px rgba(15, 23, 42, 0.08);
 }
 
+html[data-theme="light"] .nl-footer-panel {
+  border-color: #dbe4ef;
+  background: #ffffff;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.1);
+}
+
+html[data-theme="light"] .nl-footer-panel > .pointer-events-none[aria-hidden="true"] {
+  display: none;
+}
+
+html[data-theme="light"] .nl-footer-panel .text-white,
+html[data-theme="light"] .nl-footer-panel [class~="text-slate-200"],
+html[data-theme="light"] .nl-footer-panel [class~="text-slate-300"],
+html[data-theme="light"] .nl-footer-panel [class~="text-slate-300/85"],
+html[data-theme="light"] .nl-footer-panel [class~="text-slate-300/90"] {
+  color: #1e293b;
+}
+
+html[data-theme="light"] .nl-footer-panel [class~="text-slate-400"],
+html[data-theme="light"] .nl-footer-panel [class~="text-slate-400/80"] {
+  color: #64748b;
+}
+
+html[data-theme="light"] .nl-footer-panel [class*="text-teal-"],
+html[data-theme="light"] .nl-footer-panel [class*="hover:text-teal-"] {
+  color: #0f766e;
+}
+
+html[data-theme="light"] .nl-footer-panel [class*="text-cyan-"],
+html[data-theme="light"] .nl-footer-panel [class*="hover:text-cyan-"] {
+  color: #0369a1;
+}
+
+html[data-theme="light"] .nl-footer-panel [class~="border-white/[0.08]"],
+html[data-theme="light"] .nl-footer-panel [class~="border-white/15"] {
+  border-color: #dbe4ef;
+}
+
+html[data-theme="light"] .nl-footer-panel [class~="bg-white/[0.04]"],
+html[data-theme="light"] .nl-footer-panel [class~="bg-white/[0.05]"] {
+  background-color: #f8fafc;
+}
+
+html[data-theme="light"] .nl-footer-panel [class~="text-white/[0.045]"] {
+  color: rgb(30 41 59 / 5%);
+}
+
+html[data-theme="light"] .nl-footer-panel a:hover,
+html[data-theme="light"] .nl-footer-panel button:hover {
+  color: #1d4ed8;
+}
+
 html[data-theme="light"] .nl-landing .nl-menu-toggle {
   border-color: rgba(15, 23, 42, 0.12);
   background: rgba(255, 255, 255, 0.92);

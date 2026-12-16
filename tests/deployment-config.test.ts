@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { NextRequest } from "next/server";
 import nextConfig from "../next.config";
@@ -53,6 +55,22 @@ test("page CSP uses a request nonce and allows only required external image uplo
   assert.match(policy, /object-src 'none'/);
   assert.match(policy, /frame-ancestors 'none'/);
   assert.doesNotMatch(policy, /(?:script-src|connect-src|img-src)[^;]*\*/);
+});
+
+test("page CSP allows only Sonner's exact nonce-less injected stylesheet", () => {
+  const bundle = readFileSync(
+    new URL("../node_modules/sonner/dist/index.mjs", import.meta.url),
+    "utf8",
+  );
+  const stylesheetMatch = bundle.match(/__insertCSS\(("(?:\\.|[^"\\])*")\)/);
+  assert.ok(stylesheetMatch?.[1], "Sonner's injected stylesheet should exist");
+
+  const stylesheet = JSON.parse(stylesheetMatch[1]) as string;
+  const stylesheetHash = createHash("sha256").update(stylesheet).digest("base64");
+  const response = proxy(new NextRequest("https://example.test/"));
+  const policy = response.headers.get("content-security-policy") ?? "";
+
+  assert.ok(policy.includes(`'sha256-${stylesheetHash}'`));
 });
 
 test("Next headers configure browser hardening and mark private routes noindex", async () => {

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -45,6 +46,7 @@ const COMPANY_LINKS = [
 
 export default function LandingFooter() {
   const [copied, setCopied] = useState(false);
+  const [copying, setCopying] = useState(false);
   const resetTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -56,6 +58,10 @@ export default function LandingFooter() {
   }, []);
 
   async function handleCopyEmail() {
+    if (copying) return;
+
+    setCopying(true);
+    const toastId = toast.loading("Copying support email…");
     let didCopy = false;
 
     try {
@@ -85,6 +91,7 @@ export default function LandingFooter() {
 
     if (didCopy) {
       setCopied(true);
+      toast.success("Support email copied to clipboard.", { id: toastId });
       if (resetTimerRef.current !== null) {
         window.clearTimeout(resetTimerRef.current);
       }
@@ -92,7 +99,12 @@ export default function LandingFooter() {
         setCopied(false);
         resetTimerRef.current = null;
       }, 2200);
+    } else {
+      toast.error("Could not copy the support email. Please copy it manually.", {
+        id: toastId,
+      });
     }
+    setCopying(false);
   }
 
   function handleBackToTop() {
@@ -105,7 +117,7 @@ export default function LandingFooter() {
 
   return (
     <footer className="relative z-10 px-4 pt-6 pb-8 sm:px-6 lg:px-8">
-      <div className="relative mx-auto max-w-[1240px] overflow-hidden rounded-[26px] border border-teal-400/20 bg-[#061418] shadow-[0_30px_90px_rgba(2,6,8,0.78),inset_0_1px_0_rgba(255,255,255,0.08)]">
+      <div className="nl-footer-panel relative mx-auto max-w-[1240px] overflow-hidden rounded-[26px] border border-teal-400/20 bg-[#061418] shadow-[0_30px_90px_rgba(2,6,8,0.78),inset_0_1px_0_rgba(255,255,255,0.08)]">
         {/* Base dark teal/slate gradient */}
         <div
           aria-hidden="true"
@@ -163,12 +175,13 @@ export default function LandingFooter() {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
+                  disabled={copying}
                   aria-label={
                     copied
                       ? "Support email copied to clipboard"
                       : `Copy ${SUPPORT_EMAIL} to clipboard`
                   }
-                  className="group inline-flex cursor-pointer items-center gap-3 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-slate-200 backdrop-blur-md transition hover:border-cyan-400/45 hover:bg-white/[0.08] sm:text-[13px]"
+                  className="group inline-flex cursor-pointer items-center gap-3 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-slate-200 backdrop-blur-md transition hover:border-cyan-400/45 hover:bg-white/[0.08] disabled:cursor-wait disabled:opacity-70 sm:text-[13px]"
                 >
                   <span>{SUPPORT_EMAIL}</span>
                   <span
